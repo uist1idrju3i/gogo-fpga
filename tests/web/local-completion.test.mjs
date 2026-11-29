@@ -80,6 +80,8 @@ test("explicit enable reports download progress and each completion uses an isol
 
 test("VHDL completion rejects fenced, explanatory and over-limit responses", async () => {
   for (const chunks of [["\n`", "``vhdl\nsignal ready : bit;\n```"], ["Here is the missing text:"],
+    ["The missing code is:\n`", "``vhdl\nsignal ready : bit;\n```"], ["The missing code is:\nsignal ready : bit;"],
+    ["signal ready : bit;\n~~~"], ["\x00Note: Insert a declaration."],
     ["a".repeat(COMPLETION_LIMITS.characters), "b"], ["x\n".repeat(COMPLETION_LIMITS.lines)]]) {
     const { model, record } = fakeModel({ chunks });
     const client = createLocalCompleter({ model });

@@ -38,6 +38,7 @@ export function sanitizeCompletion(text, suffix = "") {
 }
 
 const languages = { verilog: "Verilog-2005 (not SystemVerilog)", vhdl: "VHDL" };
+const leadingProse = /^(?:here(?:['’]s| (?:is|are))\b|sure[,!:]|(?:explanation|note|code|solution)\s*:|the (?:missing|following|completed|corrected)\s|(?:you|we|I) (?:can|should|could|will)\s|this (?:will|is|adds|completes)\s)/i;
 
 export function createLocalCompleter({ model = globalThis.LanguageModel, onStatus = () => {} } = {}) {
   let base = null, active = null, generation = 0;
@@ -110,8 +111,9 @@ export function createLocalCompleter({ model = globalThis.LanguageModel, onStatu
               [...text].length > COMPLETION_LIMITS.characters ||
               text.split("\n").length > COMPLETION_LIMITS.lines) return "";
         }
-        if (/^```|^~~~|^(?:here(?:'s| is)|sure[,!:]|explanation:)(?:\s|$)/i.test(text.trimStart())) return "";
-        return controller.signal.aborted ? "" : sanitizeCompletion(text, context.suffix);
+        const candidate = sanitizeCompletion(text, context.suffix);
+        if (/```|~~~/.test(candidate) || leadingProse.test(candidate.trimStart())) return "";
+        return controller.signal.aborted ? "" : candidate;
       } catch {
         if (!controller.signal.aborted) report({ note: "候補を作れませんでした。文字数や端末の空き容量を確認してください。自動で別のサービスへ切り替えることはありません。" });
         return "";
