@@ -340,28 +340,38 @@ test("Icarus WASI negative controls match native status and diagnostics", () => 
   }
 });
 
+function assertMirrorWaveform(bytes, expected) {
+  assert.ok(bytes instanceof Uint8Array);
+  const [header, samples] = new TextDecoder().decode(bytes).split(/\$enddefinitions\s+\$end/);
+  const signal = header.match(/\$var\s+wire\s+4\s+(\S+)\s+y\s+\[3:0\]\s+\$end/);
+  assert.ok(signal && samples !== undefined, "missing y definition");
+  const values = [...samples.matchAll(/^b([01]+)[ \t]+(\S+)\s*$/gm)]
+    .filter(([, , id]) => id === signal[1]).map(([, bits]) => Number.parseInt(bits, 2));
+  assert.deepEqual(values, expected, "recorded y values");
+}
+
+test("the AI evaluation waveform check rejects headers and changes for other signals", () => {
+  const header = "$var wire 4 ! y [3:0] $end\n$enddefinitions $end\n";
+  for (const samples of ["", "#1\nb0 ?\n"]) {
+    assert.throws(() => assertMirrorWaveform(new TextEncoder().encode(header + samples), [0]), /recorded y values/);
+  }
+});
+
 test("the AI evaluation testbench fails with a VCD when the design loses its high bit", () => {
   const { path: designPath, source, change } = evaluationCases.find(({ skill }) => skill === "testbench");
   const simulate = (content) => runIverilog({
     modules, top: "mirror_tb", files: [{ path: designPath, content }, { path: change.path, content: change.content }],
   });
-  const assertWaveform = (result) => {
-    const bytes = result.tree.work["mirror.vcd"];
-    assert.ok(bytes instanceof Uint8Array);
-    const text = new TextDecoder().decode(bytes);
-    assert.match(text, /\$enddefinitions\s+\$end/);
-    assert.match(text, /\$var\s+wire\s+4\s+\S+\s+y\s+\[3:0\]\s+\$end/);
-  };
   const correct = simulate(source);
   assert.equal(correct.status, 0, correct.stderr);
   assert.match(correct.stdout, /\bPASS\b/);
-  assertWaveform(correct);
+  assertMirrorWaveform(correct.tree.work["mirror.vcd"], Array.from({ length: 16 }, (_, value) => value));
 
   const faulty = simulate(source.replace("assign y = a;", "assign y = a[2:0];"));
   assert.ok(Number.isInteger(faulty.status) && faulty.status > 0);
   assert.match(faulty.stdout + faulty.stderr, /FAIL: input 8, output 0/);
   assert.doesNotMatch(faulty.stdout, /\bPASS\b/);
-  assertWaveform(faulty);
+  assertMirrorWaveform(faulty.tree.work["mirror.vcd"], [0, 1, 2, 3, 4, 5, 6, 7, 0]);
 });
 
 test("WASI ivlpp rejects VHDL input with a diagnostic", () => {
