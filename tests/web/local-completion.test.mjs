@@ -93,6 +93,28 @@ test("VHDL completion rejects fenced, explanatory and over-limit responses", asy
   }
 });
 
+test("completion preserves HDL declarations, labels and directives that are not prose", async () => {
+  for (const [language, candidate] of [
+    ["vhdl", "code : out std_logic_vector(3 downto 0)"],
+    ["vhdl", "x : in std_logic;"],
+    ["vhdl", "signal s : integer := 0;"],
+    ["vhdl", "variable note : integer := 0;"],
+    ["vhdl", "code :"],
+    ["vhdl", "note: process(clk)"],
+    ["verilog", "input [3:0] code;"],
+    ["verilog", "begin : code"],
+    ["verilog", "1'b0: ready = 1'b1;"],
+    ["verilog", "`define READY 1'b1"],
+  ]) {
+    const { model } = fakeModel({ chunks: [candidate] });
+    const client = createLocalCompleter({ model });
+    await client.probe();
+    await client.enable();
+    assert.equal(await client.complete({ language, prefix: "", suffix: "" }), candidate);
+    client.disable();
+  }
+});
+
 test("edit cancellation aborts the in-flight model request and ignores its result", async () => {
   const { model, record } = fakeModel({ delayed: true });
   const client = createLocalCompleter({ model }); await client.probe(); await client.enable();

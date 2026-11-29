@@ -38,7 +38,11 @@ export function sanitizeCompletion(text, suffix = "") {
 }
 
 const languages = { verilog: "Verilog-2005 (not SystemVerilog)", vhdl: "VHDL" };
-const leadingProse = /^(?:here(?:['’]s| (?:is|are))\b|sure[,!:]|(?:explanation|note|code|solution)\s*:|the (?:missing|following|completed|corrected)\s|(?:you|we|I) (?:can|should|could|will)\s|this (?:will|is|adds|completes)\s)/i;
+function hasProseLeadIn(candidate) {
+  const firstLine = candidate.trimStart().split("\n", 1)[0].trimEnd();
+  return /^(?:sure,? +)?(?:here(?:['’]s| is| are) (?:the )?(?:[a-z]+ )*(?:code|text|lines|completion|declaration)|the (?:missing|following|completed|corrected) (?:code|text|lines|completion|declaration) (?:is|are))[:.!]$/i.test(firstLine) ||
+    /^(?:note|explanation): +(?:insert|add|use|replace) (?:[a-z]+ )*[a-z]+[.!]$/i.test(firstLine);
+}
 
 export function createLocalCompleter({ model = globalThis.LanguageModel, onStatus = () => {} } = {}) {
   let base = null, active = null, generation = 0;
@@ -112,7 +116,7 @@ export function createLocalCompleter({ model = globalThis.LanguageModel, onStatu
               text.split("\n").length > COMPLETION_LIMITS.lines) return "";
         }
         const candidate = sanitizeCompletion(text, context.suffix);
-        if (/```|~~~/.test(candidate) || leadingProse.test(candidate.trimStart())) return "";
+        if (/```|~~~/.test(candidate) || hasProseLeadIn(candidate)) return "";
         return controller.signal.aborted ? "" : candidate;
       } catch {
         if (!controller.signal.aborted) report({ note: "候補を作れませんでした。文字数や端末の空き容量を確認してください。自動で別のサービスへ切り替えることはありません。" });
