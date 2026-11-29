@@ -14,13 +14,35 @@ test("a terminal marker does not turn refusals or truncated output into a comple
     [[{ finish_reason: "error" }], "provider"],
     [[{ finish_reason: "unknown" }], "response"],
     [[{ finish_reason: "stop" }, { finish_reason: "length" }], "response"],
-    [[], "response"],
   ]) {
     const body = token("partial") + choices.map(finish).join("") + "data: [DONE]\n\n";
     await assert.rejects(sendChatPreview(preview(), { key: "fixture", fetchImpl: async () => response([new TextEncoder().encode(body)]) }), { code });
   }
 });
 const preview = () => createChatPreview({ model: "openrouter/auto", prompt: "説明してください", origin: "https://example.test", files: [["src/top.v", "module top; endmodule"]] });
+test("missing finish reason preserves only nonempty read-only text without completing tools or usage", async () => {
+  const done = "data: [DONE]\n\n";
+  const options = body => ({
+    key: "fixture", fetchImpl: async () => response([new TextEncoder().encode(body + done)]),
+    onToolCalls: () => assert.fail("incomplete tool calls"),
+    onUsage: () => assert.fail("incomplete usage"),
+  });
+  let incomplete = 0;
+  for (const reason of ["", finish({ finish_reason: null })]) {
+    assert.equal(await sendChatPreview(preview(), {
+      ...options(token("読める部分") + reason), onIncomplete: () => { incomplete++; },
+    }), "読める部分");
+  }
+  assert.equal(incomplete, 2);
+  for (const skill of ["change", "testbench", "formal"]) {
+    const proposal = createChatPreview({ model: "openrouter/auto", prompt: "変更してください", skill, origin: "https://example.test" });
+    await assert.rejects(sendChatPreview(proposal, options(token("変更案"))), { code: "response" });
+  }
+  await assert.rejects(sendChatPreview(preview(), options("")), { code: "response" });
+  await assert.rejects(sendChatPreview(preview(), options(token("一部") + finish({ delta: {
+    tool_calls: [{ index: 0, id: "read_0", function: { name: "list_files", arguments: "{}" } }],
+  } }))), { code: "response" });
+});
 test("preview includes skill and content-free project summary, exposing only selected file contents", () => {
   const files = new Map([["src/top.v", "module top; endmodule"], ["tests/private.v", "unselected secret"]]);
   const options = { model: "x", prompt: "相談", skill: "review", project: { name: "blink", board: "tangnano1k", top: "top", files }, files: [["src/top.v", files.get("src/top.v")]], origin: "https://example.test" };

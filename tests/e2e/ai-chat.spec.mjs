@@ -1097,6 +1097,23 @@ test("selection edits and source edits invalidate the preview without any chat r
   expect(requests).toHaveLength(0);
 });
 
+test("missing finish reason shows a read-only notice but cannot produce changes", async ({ page }) => {
+  const reply = proposalReply([{ path: "src/top.v", content: "module changed; endmodule", reason: "例" }]);
+  await prepareChat(page, { reply, finishReason: null });
+  await previewAndSend(page);
+  await expect(page.locator("#ai-chat-response")).toHaveText(reply);
+  await expect(page.locator("#ai-incomplete-response")).toHaveText("応答が途中で終わった可能性があります。");
+  await expect(page.locator("#ai-incomplete-response")).toBeVisible();
+  await expect(page.locator("#ai-history-messages")).toBeEmpty();
+  await expect(page.locator(".ai-proposal")).toHaveCount(0);
+  await page.locator("#ai-skill").selectOption("change");
+  await page.locator("#ai-preview-button").click();
+  await page.locator("#ai-send").click();
+  await expect(page.locator("#ai-chat")).toHaveAttribute("data-state", "failed");
+  await expect(page.locator("#ai-incomplete-response")).toBeHidden();
+  await expect(page.locator(".ai-proposal")).toHaveCount(0);
+});
+
 test("streaming is visible, stop aborts, and partial fenced changes can never be applied", async ({ page }) => {
   await slowChat(page);
   await prepareChat(page, { reply: proposalReply([{ path: "src/top.v", content: "module changed; endmodule", reason: "test" }]) });

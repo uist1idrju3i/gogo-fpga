@@ -87,7 +87,7 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
       <p id="ai-tool-note" role="status"></p><div id="ai-tool-cards"></div>
       <button id="ai-tools-reconfirm" type="button" hidden>現在の内容で確認し直す</button>
     </section>
-    <section id="ai-answer" hidden><h4>AI の応答</h4><pre id="ai-chat-response" role="log" aria-live="polite" tabindex="0"></pre><p id="ai-usage" role="status"></p></section>
+    <section id="ai-answer" hidden><h4>AI の応答</h4><p id="ai-incomplete-response" role="status" hidden>応答が途中で終わった可能性があります。</p><pre id="ai-chat-response" role="log" aria-live="polite" tabindex="0"></pre><p id="ai-usage" role="status"></p></section>
     <button id="ai-dismiss-annotations" type="button" class="secondary" hidden>行のヒント表示を消す</button>
     <section id="ai-proposals" hidden><h4>変更提案の確認</h4>
       <p>各ファイルの差分を確認して採否を選び、まとめて適用で確定します。選んだ変更は1回で保存します。</p>
@@ -426,19 +426,26 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
     gradeComments = null; gradingKey = null;
     const abort = new AbortController(); controller = abort;
     q("ai-chat-error").hidden = true; q("ai-chat-response").textContent = priorAnswer; q("ai-answer").hidden = false;
+    q("ai-incomplete-response").hidden = true;
     q("ai-usage").textContent = "";
     renderProposals({ valid: [], rejected: [] }, new Map()); controls();
     try {
       snapshot = selected.proposalSnapshot ?? await proposalSnapshot(workspace.getContext());
       if (version !== selectedVersion || preview !== selected || getKey() !== key || abort.signal.aborted) throw { code: "preview" };
-      let toolCalls = null;
-      const answer = await sendChatPreview(selected, { key, signal: abort.signal, onToolCalls: calls => { toolCalls = calls; }, onUsage: (usage) => {
+      let toolCalls = null, incomplete = false;
+      const answer = await sendChatPreview(selected, { key, signal: abort.signal, onIncomplete: () => { incomplete = true; }, onToolCalls: calls => { toolCalls = calls; }, onUsage: (usage) => {
         if (run === generation) q("ai-usage").textContent = formatUsage(usage);
       }, onDelta: (_delta, text) => {
         if (run !== generation) return;
         send("chunk_received"); q("ai-chat-response").textContent = [priorAnswer, selected.structured ? "構造化された応答を受信しています" : text].filter(Boolean).join("\n\n"); controls();
       } });
       if (run !== generation) return;
+      if (incomplete) {
+        q("ai-chat-response").textContent = [priorAnswer, answer].filter(Boolean).join("\n\n");
+        q("ai-incomplete-response").hidden = false;
+        send("response_completed");
+        return;
+      }
       if (toolCalls) {
         if (workspace.getContext()?.projectId !== snapshot.projectId) throw { code: "changed" };
         send("response_completed");

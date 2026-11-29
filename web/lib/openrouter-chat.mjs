@@ -143,7 +143,7 @@ export function createSseParser(onDelta = () => {}) {
   };
 }
 
-export async function sendChatPreview(preview, { key, signal, onDelta, onToolCalls, onUsage = () => {}, fetchImpl = globalThis.fetch } = {}) {
+export async function sendChatPreview(preview, { key, signal, onDelta, onToolCalls, onIncomplete, onUsage = () => {}, fetchImpl = globalThis.fetch } = {}) {
   if (!preview || preview.url !== CHAT_URL || typeof preview.body !== "string" ||
       chatByteLength(preview.body) > MAX_CHAT_BYTES || typeof key !== "string" || !key.trim()) throw new ChatError("preview");
   let reader;
@@ -170,6 +170,10 @@ export async function sendChatPreview(preview, { key, signal, onDelta, onToolCal
     if (parser.finishReason === "length") throw new ChatError("truncated");
     if (parser.finishReason === "content_filter") throw new ChatError("refusal");
     if (parser.finishReason === "error") throw new ChatError("provider");
+    if (parser.finishReason === null && aiSkill(preview.skill)?.allowsChanges === false && !parser.toolCalls.length && parser.text.trim()) {
+      onIncomplete?.();
+      return parser.text;
+    }
     if (parser.finishReason === "tool_calls") {
       const calls = parser.toolCalls;
       if (!preview.toolsEnabled || !onToolCalls || !calls.length || calls.some(call => !call.id || !call.function.name) || new Set(calls.map(call => call.id)).size !== calls.length) throw new ChatError("response");
