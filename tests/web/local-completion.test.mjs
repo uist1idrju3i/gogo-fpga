@@ -23,7 +23,7 @@ test("completion sanitizes controls, limits lines and characters and drops repea
   assert.equal(sanitizeCompletion("<img src=x>"), "<img src=x>");
 });
 
-function fakeModel({ availability = "available", failure = false, delayed = false } = {}) {
+function fakeModel({ availability = "available", failure = false, delayed = false, chunks = ["wire ", "ready;\n"] } = {}) {
   const record = { creates: 0, prompts: [], signals: [], destroyed: 0 };
   const model = {
     async availability() { return availability; },
@@ -40,7 +40,7 @@ function fakeModel({ availability = "available", failure = false, delayed = fals
               record.prompts.push(prompt); record.signals.push(signal);
               return new ReadableStream({ start(controller) {
                 if (delayed) signal.addEventListener("abort", () => controller.error(new DOMException("abort", "AbortError")), { once: true });
-                else { controller.enqueue("wire "); controller.enqueue("ready;\n"); controller.close(); }
+                else { for (const chunk of chunks) controller.enqueue(chunk); controller.close(); }
               } });
             },
           };
@@ -73,8 +73,22 @@ test("explicit enable reports download progress and each completion uses an isol
   const context = { path: "src/top.v", language: "verilog", prefix: "module top;", suffix: "endmodule" };
   assert.equal(await client.complete(context), "wire ready;\n");
   assert.ok(record.prompts[0].endsWith(JSON.stringify(context)));
+  assert.match(record.prompts[0], /Verilog-2005 \(not SystemVerilog\)/);
   assert.equal(record.destroyed, 1);
   client.disable(); assert.equal(client.state.enabled, false); assert.equal(record.destroyed, 2);
+});
+
+test("VHDL completion rejects fenced, explanatory and over-limit responses", async () => {
+  for (const chunks of [["\n`", "``vhdl\nsignal ready : bit;\n```"], ["Here is the missing text:"],
+    ["a".repeat(COMPLETION_LIMITS.characters), "b"], ["x\n".repeat(COMPLETION_LIMITS.lines)]]) {
+    const { model, record } = fakeModel({ chunks });
+    const client = createLocalCompleter({ model });
+    await client.probe();
+    await client.enable();
+    assert.equal(await client.complete({ language: "vhdl", prefix: "", suffix: "" }), "");
+    assert.match(record.prompts[0], /missing VHDL text/);
+    client.disable();
+  }
 });
 
 test("edit cancellation aborts the in-flight model request and ignores its result", async () => {
