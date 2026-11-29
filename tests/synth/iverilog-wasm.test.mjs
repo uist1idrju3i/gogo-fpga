@@ -345,16 +345,23 @@ test("the AI evaluation testbench fails with a VCD when the design loses its hig
   const simulate = (content) => runIverilog({
     modules, top: "mirror_tb", files: [{ path: designPath, content }, { path: change.path, content: change.content }],
   });
+  const assertWaveform = (result) => {
+    const bytes = result.tree.work["mirror.vcd"];
+    assert.ok(bytes instanceof Uint8Array);
+    const text = new TextDecoder().decode(bytes);
+    assert.match(text, /\$enddefinitions\s+\$end/);
+    assert.match(text, /\$var\s+wire\s+4\s+\S+\s+y\s+\[3:0\]\s+\$end/);
+  };
   const correct = simulate(source);
   assert.equal(correct.status, 0, correct.stderr);
   assert.match(correct.stdout, /\bPASS\b/);
-  assert.ok(correct.tree.work["mirror.vcd"]);
+  assertWaveform(correct);
 
   const faulty = simulate(source.replace("assign y = a;", "assign y = a[2:0];"));
   assert.ok(Number.isInteger(faulty.status) && faulty.status > 0);
   assert.match(faulty.stdout + faulty.stderr, /FAIL: input 8, output 0/);
   assert.doesNotMatch(faulty.stdout, /\bPASS\b/);
-  assert.ok(faulty.tree.work["mirror.vcd"]);
+  assertWaveform(faulty);
 });
 
 test("WASI ivlpp rejects VHDL input with a diagnostic", () => {
