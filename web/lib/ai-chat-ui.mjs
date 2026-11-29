@@ -253,6 +253,7 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
     q("ai-models-fetch").disabled = loadingModels;
     q("ai-compose").disabled = busy() || applying;
     q("ai-resend-history-option").hidden = history.length === 0;
+    q("ai-resend-history").disabled = !q("ai-include-history").checked;
     q("ai-include-history-option").hidden = history.length === 0;
     q("ai-compose").hidden = !getKey() || state === "previewing";
     q("ai-chat-intro").hidden = !getKey();

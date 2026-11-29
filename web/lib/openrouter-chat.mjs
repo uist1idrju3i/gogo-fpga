@@ -46,7 +46,7 @@ export function createChatPreview({ model, prompt, skill = "consult", hintLevel 
   const structured = Boolean(eligible && supported);
   const toolsEnabled = Boolean(allowTools && models?.find(item => item.id === model.trim())?.supported_parameters?.includes("tools"));
   const mode = structured ? "構造化出力を使います（変更提案または採点の講評で、取得したモデル一覧に対応の記載があります）" : `構造化出力を使いません（${!eligible ? "変更を提案しない種類です" : models === null ? "モデル一覧を取得していません" : "モデルの対応を確認できません"}）`;
-  const messages = [{ role: "system", content: buildSystemPrompt(skill, { structured, toolsEnabled }) }, ...(includeHistory || resendHistory ? history : []).map(({ role, content, compact, tool_calls, tool_call_id }) => {
+  const messages = [{ role: "system", content: buildSystemPrompt(skill, { structured, toolsEnabled }) }, ...(includeHistory ? history : []).map(({ role, content, compact, tool_calls, tool_call_id }) => {
     if (role === "assistant" && Array.isArray(tool_calls)) return { role, content, tool_calls };
     if (role === "tool" && typeof tool_call_id === "string" && typeof content === "string") return { role, tool_call_id, content: resendHistory ? content : (compact ?? content) };
     if (!["user", "assistant"].includes(role) || typeof content !== "string") throw new ChatError("preview");

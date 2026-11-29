@@ -31,6 +31,7 @@ test("preview omits all earlier turns by default; compact or full history is exp
   const compact = await compactUserTurn(full);
   const history = [{ role: "user", content: full, compact }, { role: "assistant", content: "answer" }];
   assert.equal(JSON.parse(createChatPreview({ ...base, history }).body).messages.length, 2);
+  assert.equal(createChatPreview({ ...base, history, resendHistory: true }).body, createChatPreview(base).body);
   for (const resendHistory of [false, true]) {
     const preview = createChatPreview({ ...base, history, includeHistory: true, resendHistory });
     const messages = JSON.parse(preview.body).messages;

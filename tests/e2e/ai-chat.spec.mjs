@@ -852,6 +852,7 @@ for (const board of ["tangnano1k", "tangnano4k", "tangnano9k", "tangnano20k"]) {
     expect(earlier.files.length).toBeGreaterThan(0);
     expect(requests[0].postData()).toBe(first);
     await expect(page.locator("#ai-resend-history")).not.toBeChecked();
+    await expect(page.locator("#ai-resend-history")).toBeDisabled();
     await page.locator("#ai-resend-history-option").scrollIntoViewIfNeeded();
     await page.screenshot({ path: resolve(homedir(), "shots", `ai-history-${board}.png`) });
     const second = await previewAndSend(page, "新しい質問です。");

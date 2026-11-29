@@ -81,7 +81,7 @@ test("transport preserves preview bytes and handles multibyte UTF-8 split at eve
 test("context excludes libraries, binary extensions/values, malformed paths and control bytes", () => {
   const files = new Map([["src/top.v", "module top; endmodule"], ["libraries/a/sources/x.v", "library"], ["build/top.fs", "binary"], ["src/bin.v", new Uint8Array([0])], ["src/nul.v", "a\0"], ["../secret.v", "secret"]]);
   assert.deepEqual(selectableFiles(files).map(([p]) => p), ["src/top.v"]);
-  const p = createChatPreview({ model: "x", prompt: "help", files: [...files], resendHistory: true, history: [{ role: "user", content: "old" }, { role: "assistant", content: "answer" }], origin: "https://example.test" });
+  const p = createChatPreview({ model: "x", prompt: "help", files: [...files], includeHistory: true, resendHistory: true, history: [{ role: "user", content: "old" }, { role: "assistant", content: "answer" }], origin: "https://example.test" });
   const parsed = JSON.parse(p.body);
   assert.equal(parsed.messages.length, 4);
   assert.deepEqual(JSON.parse(parsed.messages[3].content).files.map((f) => f.path), ["src/top.v"]);
