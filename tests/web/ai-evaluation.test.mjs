@@ -61,6 +61,8 @@ for (const item of evaluationCases) {
       assert.equal(payload.model, models?.[0].id ?? "openrouter/auto");
       assert.equal(payload.messages[0].role, "system");
       assert.equal(payload.messages.at(-1).role, "user");
+      assert.equal(user.skill, item.skill);
+      assert.equal(user.request, item.skill === "teach" ? `ヒントの段階: ${item.hintLevel}\n${item.request}` : item.request);
       assert.equal(user.project.board.id, item.board);
       assert.deepEqual(user.project.languages, [item.language]);
       assert.deepEqual(user.files, [{ path: item.path, content: item.source }]);
