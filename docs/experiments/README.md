@@ -6,6 +6,7 @@
 
 | 記録 | 内容 | 状態 |
 |---|---|---|
+| [S19 AI 連携の比較基準](S19-ai-evaluation.md) | 自作の日本語課題、模擬応答と負の対照、プロンプト・知識・端末内補完の採否 | オフラインの回帰検査を追加。実モデルの比較は未実施 |
 | [S18 依存更新の回帰（2026-11）](S18-deps-update-2026-11.md) | 15件更新の再現ビルド、Yices2 2.8.0、仮想USB、fixture期待値、画面・packの検査範囲 | WASM・MJSのSHA-256一致、仮想USB43件とsolver検証が成功。実機は未確認 |
 | [S17 Issue #21の依存更新](S17-issue21-dependencies.md) | 正式版・branchの採否、資材サイズとhash、再現ビルド、仮想USB、合成・HDL・CPU・形式検証と失敗試行 | 候補の仮想USB43件、Yosys比較19件、VHDL・HDL28件、CPU9件、製品形式検証39件が成功。基準の9K失敗と追試を保持。実機は未確認 |
 | [S15 Yices2の製品配信とSBY実行](S15-yices2-product.md) | 固定ソース・GMP・SDK、HTTP配信、Git-free再生成、実runnerとSQLite・反例 | Verilog 6条件を各5回。言語・再実行・画面の全体認定は継続 |

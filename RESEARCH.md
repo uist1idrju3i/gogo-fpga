@@ -205,7 +205,7 @@ T6は上流SBY・SMTBMCの再利用を選び、[S15の事前基準](docs/experim
 | [書き込み部の初期調査記録](docs/research/flasher-history.md) | 旧書き込みアプリの最終版におけるIDCODE・ビルド・仮想USBの記録 |
 | [ブラウザー内ビルドと静的配信の調査](docs/research/browser-build-and-delivery.md) | S4、圧縮資材の復号、配信量と配信先の比較 |
 | [OSS の FPGA 開発環境と HDL ライブラリーの広域調査](docs/research/oss-survey.md) | ブラウザーで動く HDL ツールの先行例、HDL のツール、形式検証のソルバー、HDL ライブラリーと CPU コア（2026-10-26） |
-| [エディターと AI](docs/research/editor-and-ai.md) | 比較、OAuth PKCE、送信前確認・相談・差分提案 |
+| [エディターと AI](docs/research/editor-and-ai.md) | PKCE・相談・提案、[改修方針](docs/research/ai-overhaul.md) |
 | [端末内補完](docs/research/on-device-completion.md) | Chrome 内蔵 AI の操作と検査 |
 | [Actions.lock の調査結果と導入の採否](docs/research/actions-lock.md) | 現行 CI、保護範囲、既存検査との関係、運用負担と再検討条件（2026-11-01） |
 | [文書を意味単位で分割する方針](docs/research/document-structure.md) | 目的・読者による分割、サイズの目安、例外、旧リンクと証拠の保持 |
