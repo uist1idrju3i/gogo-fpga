@@ -25,10 +25,7 @@ const testbench = `module mirror_tb;
     for (i = 0; i < 16; i = i + 1) begin
       a = i[3:0];
       #1;
-      if (y !== a) begin
-        $display("FAIL");
-        $finish;
-      end
+      if (y !== a) $fatal(1, "FAIL: input %h, output %h", a, y);
     end
     $display("PASS");
     $finish;

@@ -22,6 +22,7 @@ import { inspectInstalledLibraries, prepareLibrarySelection } from "../../web/li
 import { changeProjectLibraries, prepareProjectInputs } from "../../web/lib/project.mjs";
 import { exportProjectZip, importProjectZip } from "../../web/lib/project-zip.mjs";
 import { nativeSimulation } from "./iverilog-helpers.mjs";
+import { evaluationCases } from "../fixtures/ai-evaluation.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixtureDir = path.join(repo, "tests/fixtures/iverilog");
@@ -337,6 +338,23 @@ test("Icarus WASI negative controls match native status and diagnostics", () => 
       );
     }
   }
+});
+
+test("the AI evaluation testbench fails with a VCD when the design loses its high bit", () => {
+  const { path: designPath, source, change } = evaluationCases.find(({ skill }) => skill === "testbench");
+  const simulate = (content) => runIverilog({
+    modules, top: "mirror_tb", files: [{ path: designPath, content }, { path: change.path, content: change.content }],
+  });
+  const correct = simulate(source);
+  assert.equal(correct.status, 0, correct.stderr);
+  assert.match(correct.stdout, /\bPASS\b/);
+  assert.ok(correct.tree.work["mirror.vcd"]);
+
+  const faulty = simulate(source.replace("assign y = a;", "assign y = a[2:0];"));
+  assert.ok(Number.isInteger(faulty.status) && faulty.status > 0);
+  assert.match(faulty.stdout + faulty.stderr, /FAIL: input 8, output 0/);
+  assert.doesNotMatch(faulty.stdout, /\bPASS\b/);
+  assert.ok(faulty.tree.work["mirror.vcd"]);
 });
 
 test("WASI ivlpp rejects VHDL input with a diagnostic", () => {
