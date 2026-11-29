@@ -30,6 +30,8 @@ const ERRORS = {
   rubric: "rubric.json の形式を確認してください。採点の講評は送信できません。",
 };
 const errorText = (error) => ERRORS[error?.code] ?? "処理を完了できません。通信と保存先を確認し、送信内容を確認し直してください。";
+const STAGE_NAMES = { edit: "設計", diagnostics: "エラーの確認", synthesis: "合成", placement: "配置配線", review: "レビュー",
+  simulation: "シミュレーション", formal: "形式検証", verification: "検証" };
 
 export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPanel }) {
   const root = document.createElement("section");
@@ -49,6 +51,9 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
       <datalist id="ai-model-options"></datalist>
       <button id="ai-models-fetch" type="button" class="secondary">モデル一覧を取得</button>
       <details id="ai-context-picker"><summary>送る内容を選ぶ</summary>
+        <p>ボード、言語、工程と IDE の公開知識が入ります。ほかの資料は選んだものだけを送ります。</p>
+        <label class="ai-context-option"><input id="ai-include-file-list" type="checkbox">ファイル一覧（パスと容量）</label>
+        <label class="ai-context-option"><input id="ai-include-settings" type="checkbox">プロジェクト名とツールの設定</label>
         <fieldset><legend>プロジェクトのファイル</legend><div id="ai-context-files"></div></fieldset>
         <fieldset><legend>直前のビルドログ</legend><div id="ai-context-logs"></div></fieldset>
         <fieldset><legend>問題</legend><div id="ai-context-problems"></div></fieldset>
@@ -58,7 +63,8 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
         <option value="1">1: 見る場所・概念</option><option value="2">2: 具体的な方向</option><option value="3">3: 答えに近い説明（完全なコードなし）</option>
       </select></div>
       <label for="ai-prompt">相談文</label><textarea id="ai-prompt" rows="4" placeholder="エラーや設計について相談してください"></textarea>
-      <label id="ai-resend-history-option" hidden><input id="ai-resend-history" type="checkbox">以前の資料も全文で送り直す</label>
+      <label id="ai-include-history-option" hidden><input id="ai-include-history" type="checkbox">以前の会話を添える（以前の回答に含まれる引用も送信）</label>
+      <label id="ai-resend-history-option" hidden><input id="ai-resend-history" type="checkbox">以前の添付本文も送り直す</label>
       <label><input id="ai-allow-tools" type="checkbox">AI がファイルの読み取りを求めることを許可する（1件ずつ確認）</label>
       <p id="ai-tools-availability"></p>
       <button id="ai-preview-button" type="button">送信内容を確認</button>
@@ -67,6 +73,7 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
     <p id="ai-model-details" hidden></p>
     <section id="ai-preview" hidden><h4>送信内容の確認</h4>
       <p id="ai-output-mode"></p>
+      <p id="ai-preview-context"></p>
       <p id="ai-token-estimate"></p><p id="ai-context-warning" role="status" hidden>推定トークン数がコンテキスト長を超えています。資料や会話を減らしてください。</p>
       <p id="ai-preview-target"></p><pre id="ai-preview-headers" tabindex="0"></pre>
       <p>Authorization には接続中の鍵を付けます（鍵は表示しません）。日本語のタイトルは UTF-8 のバイト列で送ります。</p>
@@ -160,6 +167,9 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
     preview = selected;
     q("ai-preview-body").value = preview.body;
     q("ai-output-mode").textContent = preview.mode;
+    const { facts, project, stage, files, logs, problems } = JSON.parse(preview.user);
+    const historyCount = JSON.parse(preview.body).messages.length - 2 - (preview.turnMessages?.length ? preview.turnMessages.length - 1 : 0);
+    q("ai-preview-context").textContent = `基本情報: ${project?.board?.label ?? "ボードなし"} / ${project?.languages.join("、") || "言語なし"} / ${STAGE_NAMES[stage]}。公開知識 ${facts.length}件。ファイル ${files.length}件、ログ ${logs.length}件、問題 ${problems.length}件、以前の会話 ${historyCount}件。`;
     renderModelDetails();
     q("ai-preview-target").textContent = `${preview.url} / ${preview.bytes} バイト`;
     q("ai-preview-headers").textContent = JSON.stringify({ ...preview.headers, "X-OpenRouter-Title": "午後のFPGA" }, null, 2);
@@ -241,6 +251,7 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
     q("ai-models-fetch").disabled = loadingModels;
     q("ai-compose").disabled = busy() || applying;
     q("ai-resend-history-option").hidden = history.length === 0;
+    q("ai-include-history-option").hidden = history.length === 0;
     q("ai-compose").hidden = !getKey() || state === "previewing";
     q("ai-chat-intro").hidden = !getKey();
     q("ai-history").hidden = q("ai-clear").hidden = !getKey();
@@ -308,7 +319,7 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
     if (next.projectId !== context?.projectId) {
       verificationProject = null;
       for (const selected of Object.values(choices)) selected.clear();
-      if (selectableFiles(next.files).some(([p]) => p === next.activeFile)) choices.files.add(next.activeFile);
+      for (const id of ["ai-include-file-list", "ai-include-settings", "ai-include-history", "ai-resend-history"]) q(id).checked = false;
     }
     context = next;
     const files = selectableFiles(context.files).map(([p]) => [p, p]);
@@ -370,7 +381,7 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
   q("ai-model").addEventListener("input", () => { invalidate(); renderModelDetails(); }); q("ai-prompt").addEventListener("input", invalidate);
   q("ai-skill").addEventListener("change", invalidate);
   q("ai-hint-level").addEventListener("change", invalidate);
-  q("ai-resend-history").addEventListener("change", invalidate);
+  for (const id of ["ai-include-file-list", "ai-include-settings", "ai-include-history", "ai-resend-history"]) q(id).addEventListener("change", invalidate);
   q("ai-allow-tools").addEventListener("change", invalidate);
   q("ai-tools-reconfirm").addEventListener("click", prepareToolCards);
   q("ai-preview-button").addEventListener("click", () => {
@@ -387,7 +398,9 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
       preview = createChatPreview({ model: q("ai-model").value, prompt: q("ai-prompt").value, history, models,
         allowTools: q("ai-allow-tools").checked,
         grading: grading.score,
-        skill: q("ai-skill").value, hintLevel: Number(q("ai-hint-level").value), resendHistory: q("ai-resend-history").checked, project: { ...context.project, files: context.files },
+        skill: q("ai-skill").value, hintLevel: Number(q("ai-hint-level").value), includeHistory: q("ai-include-history").checked,
+        resendHistory: q("ai-resend-history").checked, includeFileList: q("ai-include-file-list").checked,
+        includeSettings: q("ai-include-settings").checked, project: { ...context.project, files: context.files },
         files: [...context.files].filter(([p]) => choices.files.has(p)), logs: [...context.logs].filter(([p]) => choices.logs.has(p)).map(([tool, text]) => ({ tool, text })),
         problems: context.problems.filter((p) => choices.problems.has(JSON.stringify(p))), origin: location.origin });
       showPreview(preview);
@@ -478,6 +491,7 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
     verificationProject = null;
     generation++; controller?.abort(); controller = null; history = []; preview = null; snapshot = null;
     q("ai-resend-history").checked = false;
+    q("ai-include-history").checked = false;
     q("ai-preview-body").value = ""; q("ai-prompt").value = ""; q("ai-chat-response").textContent = ""; q("ai-answer").hidden = true; q("ai-chat-error").hidden = true;
     q("ai-usage").textContent = "";
     send(event); renderHistory(); renderProposals({ valid: [], rejected: [] }, new Map()); controls();

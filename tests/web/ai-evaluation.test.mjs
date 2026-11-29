@@ -109,11 +109,11 @@ test("offline negative controls reject an unclosed stream, unsafe path, and alte
   assert.equal(graded.grading.total, 50);
 });
 
-test("consultation cannot apply proposals even though the summary still includes file metadata", () => {
+test("consultation cannot apply proposals and only sends file metadata on explicit selection", () => {
   const consultation = evaluationCases.find(item => item.skill === "consult");
   const { preview, files } = setup(consultation, null);
-  assert.deepEqual(JSON.parse(preview.user).project.files.find(file => file.path === unselected[0]),
-    { path: unselected[0], bytes: new TextEncoder().encode(unselected[1]).byteLength });
+  assert.equal(JSON.parse(preview.user).project.files, undefined);
+  assert.ok(!preview.body.includes(unselected[0]));
   const validFence = fence("changes", {
     changes: [{ path: consultation.path, content: consultation.source, reason: "判定用の提案" }],
   });

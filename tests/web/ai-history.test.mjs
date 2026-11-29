@@ -25,13 +25,14 @@ test("empty materials and invalid JSON", async () => {
   await assert.rejects(compactUserTurn("{"), SyntaxError);
 });
 
-test("preview defaults to compact earlier users, with full resend opt-in and unchanged current turn", async () => {
+test("preview omits all earlier turns by default; compact or full history is explicit", async () => {
   const base = { model: "x", prompt: "相談", origin: "https://example.test", files: [["src/a.v", "current"]] };
   const full = createChatPreview(base).user;
   const compact = await compactUserTurn(full);
   const history = [{ role: "user", content: full, compact }, { role: "assistant", content: "answer" }];
+  assert.equal(JSON.parse(createChatPreview({ ...base, history }).body).messages.length, 2);
   for (const resendHistory of [false, true]) {
-    const preview = createChatPreview({ ...base, history, resendHistory });
+    const preview = createChatPreview({ ...base, history, includeHistory: true, resendHistory });
     const messages = JSON.parse(preview.body).messages;
     assert.equal(messages[1].content, resendHistory ? full : compact);
     assert.deepEqual(messages[2], history[1]);

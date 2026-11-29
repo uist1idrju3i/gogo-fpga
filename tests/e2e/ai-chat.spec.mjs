@@ -20,7 +20,9 @@ async function toolChat(page, calls, final = "確認した結果の説明です�
       event({ delta: { tool_calls: calls.map((call, index) => ({ index, function: { arguments: call.args.slice(4) } })) }, finish_reason: "tool_calls" }) : event({ delta: { content: final }, finish_reason: "stop" });
     await route.fulfill({ contentType: "text/event-stream", headers: { "Access-Control-Allow-Origin": "*" }, body: body + "data: [DONE]\n\n" });
   });
-  await mockModels(page); await page.locator("#ai-models-fetch").click();
+  await mockModels(page, { body: JSON.stringify({ data: modelCatalog.data.map(model => ({
+    ...model, supported_parameters: model.supported_parameters.filter(parameter => parameter !== "structured_outputs"),
+  })) }) }); await page.locator("#ai-models-fetch").click();
   await expect(page.locator("#ai-models-status")).toContainText("2件");
   await page.locator("#ai-model").fill("example/paid");
   await expect(page.locator("#ai-allow-tools")).not.toBeChecked();
@@ -62,7 +64,7 @@ test("teacher links approved tool-only files and clears links after edits", asyn
   await toolChat(page, [{ name: "read_file", args: '{"path":"src/top_tb.v"}' }], "src/top_tb.v:4 を確認してください。");
   await page.locator("#ai-skill").selectOption("teach");
   await page.locator("#ai-context-picker summary").click();
-  await page.locator('#ai-context-files input[value="src/top_tb.v"]').uncheck();
+  await expect(page.locator('#ai-context-files input[value="src/top_tb.v"]')).not.toBeChecked();
   await page.locator("#ai-context-picker summary").click();
   const first = await previewAndSend(page);
   expect(JSON.parse(JSON.parse(first).messages.at(-1).content).files.some(file => file.path === "src/top_tb.v")).toBe(false);
@@ -100,6 +102,7 @@ for (const board of ["tangnano1k", "tangnano4k", "tangnano9k", "tangnano20k"]) {
     await expect(page.locator("#ai-chat-response")).toContainText("入力は負論理として確認します。");
     await page.locator("#ai-answer").scrollIntoViewIfNeeded();
     await page.screenshot({ path: resolve(homedir(), "shots", `ai-tools-fix-${board}.png`) });
+    await page.locator("#ai-include-history").check();
     await page.locator("#ai-prompt").fill("続けて説明してください。"); await page.locator("#ai-preview-button").click();
     const later = JSON.parse(await page.locator("#ai-preview-body").inputValue());
     const compact = JSON.parse(later.messages.find(item => item.role === "tool").content);
@@ -658,6 +661,8 @@ test("hashing blocks previews and clearing does not repopulate history", async (
     };
   });
   await prepareChat(page);
+  await page.locator("#ai-context-picker summary").click();
+  await page.locator('#ai-context-files input[value="src/top.v"]').check();
   await page.locator("#ai-prompt").fill("説明してください。");
   await page.locator("#ai-preview-button").click();
   await page.locator("#ai-send").click();
@@ -731,6 +736,7 @@ for (const board of ["tangnano1k", "tangnano4k", "tangnano9k", "tangnano20k"]) {
     await expect(page.locator("#ai-undo")).toBeHidden();
     await expect.poll(() => projectFile(page)).toBe(before);
     await page.locator("#ai-prompt").fill("続けて説明してください。");
+    await page.locator("#ai-include-history").check();
     await page.locator("#ai-preview-button").click();
     const next = JSON.parse(await page.locator("#ai-preview-body").inputValue());
     expect(next.messages.find(message => message.role === "assistant").content).toBe(reply);
@@ -837,6 +843,8 @@ for (const board of ["tangnano1k", "tangnano4k", "tangnano9k", "tangnano20k"]) {
     await expect(page.locator("#project-status")).toHaveText("保存しました。");
     await page.locator("#right-tab-ai").click();
     await expect(page.locator("#ai-resend-history-option")).toBeHidden();
+    await page.locator("#ai-context-picker summary").click();
+    await page.locator('#ai-context-files input[value="src/top.v"]').check();
     const first = await previewAndSend(page);
     const earlier = JSON.parse(JSON.parse(first).messages.at(-1).content);
     expect(earlier.files.length).toBeGreaterThan(0);
@@ -844,15 +852,19 @@ for (const board of ["tangnano1k", "tangnano4k", "tangnano9k", "tangnano20k"]) {
     await expect(page.locator("#ai-resend-history")).not.toBeChecked();
     await page.locator("#ai-resend-history-option").scrollIntoViewIfNeeded();
     await page.screenshot({ path: resolve(homedir(), "shots", `ai-history-${board}.png`) });
-    const second = await previewAndSend(page, "続けて説明してください。");
-    const old = JSON.parse(JSON.parse(second).messages[1].content);
+    const second = await previewAndSend(page, "新しい質問です。");
+    expect(JSON.parse(second).messages.map(({ role }) => role)).toEqual(["system", "user"]);
+    expect(requests[1].postData()).toBe(second);
+    await page.locator("#ai-include-history").check();
+    const third = await previewAndSend(page, "続けて説明してください。");
+    const old = JSON.parse(JSON.parse(third).messages[1].content);
     expect(old.files[0]).toEqual({ path: earlier.files[0].path, sha256: expect.stringMatching(/^[a-f0-9]{64}$/), bytes: Buffer.byteLength(earlier.files[0].content) });
     expect(old.files.every(file => !Object.hasOwn(file, "content"))).toBe(true);
-    expect(requests[1].postData()).toBe(second);
-    await page.locator("#ai-resend-history").check();
-    const third = await previewAndSend(page, "全文も確認してください。");
-    expect(JSON.parse(JSON.parse(third).messages[1].content)).toEqual(earlier);
     expect(requests[2].postData()).toBe(third);
+    await page.locator("#ai-resend-history").check();
+    const fourth = await previewAndSend(page, "全文も確認してください。");
+    expect(JSON.parse(JSON.parse(fourth).messages[1].content)).toEqual(earlier);
+    expect(requests[3].postData()).toBe(fourth);
   });
   test(`explicit model metadata and context estimate for ${board}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1100 });
@@ -945,7 +957,7 @@ for (const board of ["tangnano1k", "tangnano4k", "tangnano9k", "tangnano20k"]) {
     const user = JSON.parse(body.messages.at(-1).content);
     expect(user.skill).toBe("formal");
     expect(user.project.board.id).toBe(board);
-    expect(user.project.files.every(file => !Object.hasOwn(file, "content"))).toBe(true);
+    expect(user.project.files).toBeUndefined();
     expect(requests).toHaveLength(0);
   });
 }
@@ -1041,7 +1053,7 @@ test("preview is inert, exposes exact bytes/history/headers, and every edit requ
   await expect(page.locator("#ai-preview")).toBeHidden();
   await page.locator("#ai-preview-button").click();
   expect(JSON.parse(await page.locator("#ai-preview-body").inputValue()).messages[0].content).toContain("gogo-fpga-changes");
-  expect(JSON.parse(firstBody.messages.at(-1).content).files.map((f) => f.path)).toEqual(["src/top.v"]);
+  expect(JSON.parse(firstBody.messages.at(-1).content).files).toEqual([]);
   await expect(page.locator("#ai-preview-headers")).toContainText("午後のFPGA");
   expect(requests).toHaveLength(0);
   await page.locator("#ai-preview-cancel").click(); await page.locator("#ai-model").fill("test/model");
@@ -1055,7 +1067,7 @@ test("preview is inert, exposes exact bytes/history/headers, and every edit requ
   expect(requests[0].headers()["http-referer"]).toBe(new URL(page.url()).origin);
   await page.locator("#ai-prompt").fill("続けてください。"); await page.locator("#ai-preview-button").click();
   const next = JSON.parse(await page.locator("#ai-preview-body").inputValue());
-  expect(next.messages.map((m) => m.role)).toEqual(["system", "user", "assistant", "user"]);
+  expect(next.messages.map((m) => m.role)).toEqual(["system", "user"]);
   await page.locator("#ai-clear").click(); await expect(page.locator("#ai-preview")).toBeHidden();
   await expect(page.locator("#ai-history-messages")).toBeEmpty();
 });
@@ -1066,9 +1078,19 @@ test("selection edits and source edits invalidate the preview without any chat r
   await page.locator(".cm-content").click(); await page.keyboard.press("Control+End"); await page.keyboard.type("\n// preview invalidated");
   await expect(page.locator("#ai-preview")).toBeHidden(); expect(requests).toHaveLength(0);
   await page.locator("#ai-context-picker summary").click();
-  await page.locator('#ai-context-files input[value="src/top.v"]').uncheck();
+  await page.locator('#ai-context-files input[value="src/top.v"]').check();
   await page.locator("#ai-preview-button").click();
-  expect(JSON.parse(JSON.parse(await page.locator("#ai-preview-body").inputValue()).messages.at(-1).content).files).toEqual([]);
+  const sentContext = async () => JSON.parse(JSON.parse(await page.locator("#ai-preview-body").inputValue()).messages.at(-1).content);
+  expect((await sentContext()).files.map(({ path }) => path)).toEqual(["src/top.v"]);
+  expect((await sentContext()).project.files).toBeUndefined();
+  await page.locator("#ai-preview-cancel").click();
+  await page.locator("#ai-include-file-list").check();
+  await page.locator("#ai-include-settings").check();
+  await expect(page.locator("#ai-preview")).toBeHidden();
+  await page.locator("#ai-preview-button").click();
+  const { project } = await sentContext();
+  expect(project.files).toEqual(expect.arrayContaining([expect.objectContaining({ path: "src/top_tb.v", bytes: expect.any(Number) })]));
+  expect(project.settings.top).toBe("top");
   expect(requests).toHaveLength(0);
 });
 

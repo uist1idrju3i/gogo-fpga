@@ -48,12 +48,12 @@ test("project summary identifies every board and counts UTF-8 and binary bytes w
   for (const board of BOARDS) {
     const summary = summarizeProject({ name: "例", board: board.id, top: "top", files: new Map([
       ["src/top.V", "日本語"], ["src/other.vhdl", "private contents"], ["data.bin", new Uint8Array(7)],
-    ]), simulation: { top: "tb", files: ["secret"] }, formal: { top: "proof", mode: "cover", solver: "secret" } });
-    assert.deepEqual(summary.board, { id: board.id, label: board.label, device: board.nextpnrDevice });
+    ]), simulation: { top: "tb", files: ["secret"] }, formal: { top: "proof", mode: "cover", solver: "secret" } }, { fileList: true, settings: true });
+    assert.deepEqual(summary.board, { id: board.id, label: board.label });
     assert.deepEqual(summary.languages, ["Verilog", "VHDL"]);
     assert.deepEqual(summary.files.map(({ bytes }) => bytes), [9, 16, 7]);
-    assert.deepEqual(summary.simulation, { top: "tb" });
-    assert.deepEqual(summary.formal, { top: "proof", mode: "cover" });
+    assert.deepEqual(summary.settings.simulation, { top: "tb" });
+    assert.deepEqual(summary.settings.formal, { top: "proof", mode: "cover" });
     assert.ok(!JSON.stringify(summary).includes("private contents"));
   }
 });
@@ -61,5 +61,5 @@ test("project summary identifies every board and counts UTF-8 and binary bytes w
 test("empty project summary has no inferred languages or optional settings", () => {
   assert.equal(summarizeProject(null), null);
   assert.deepEqual(summarizeProject({ name: "empty", board: "missing", top: "top", files: new Map() }),
-    { name: "empty", board: null, top: "top", languages: [], files: [] });
+    { board: null, languages: [] });
 });

@@ -3,6 +3,7 @@ import { validatePath } from "./project.mjs";
 import { aiSkill, buildSystemPrompt } from "./ai-skills.mjs";
 import { answerSchema } from "./ai-structured.mjs";
 import { summarizeProject } from "./ai-project-summary.mjs";
+import { aiKnowledge, aiStage } from "./ai-knowledge.mjs";
 import { parseUsage } from "./ai-usage.mjs";
 import { gradeCommentSchema, validateRubric } from "./ai-grading.mjs";
 import { TOOL_DEFINITIONS } from "./ai-read-tools.mjs";
@@ -26,20 +27,22 @@ export function selectableFiles(files) {
   });
 }
 
-export function createChatPreview({ model, prompt, skill = "consult", hintLevel = 1, models = null, allowTools = false, project = null, history = [], resendHistory = false, files = [], logs = [], problems = [], grading = null, origin }) {
+export function createChatPreview({ model, prompt, skill = "consult", hintLevel = 1, models = null, allowTools = false, project = null, includeFileList = false, includeSettings = false, history = [], includeHistory = false, resendHistory = false, files = [], logs = [], problems = [], grading = null, origin }) {
   if (typeof model !== "string" || !model.trim() || model.length > 200 ||
       typeof prompt !== "string" || !prompt.trim()) throw new ChatError("empty");
   if (new URL(origin).origin !== origin || !/^https?:/.test(origin)) throw new ChatError("preview");
   if (skill === "teach" && ![1, 2, 3].includes(hintLevel)) throw new ChatError("preview");
   if (skill === "grade") validateRubric(grading?.rubric);
-  const user = JSON.stringify({ request: skill === "teach" ? `ヒントの段階: ${hintLevel}\n${prompt}` : prompt, skill, project: summarizeProject(project), files: selectableFiles(new Map(files)).map(([path, content]) => ({ path, content })), logs, problems, ...(skill === "grade" ? { grading } : {}) }, null, 2);
+  const summary = summarizeProject(project, { fileList: includeFileList, settings: includeSettings });
+  const stage = aiStage(skill, logs);
+  const user = JSON.stringify({ request: skill === "teach" ? `ヒントの段階: ${hintLevel}\n${prompt}` : prompt, skill, stage, project: summary, facts: aiKnowledge(summary, stage), files: selectableFiles(new Map(files)).map(([path, content]) => ({ path, content })), logs, problems, ...(skill === "grade" ? { grading } : {}) }, null, 2);
   const allowsChanges = aiSkill(skill)?.allowsChanges;
   const supported = models?.find(item => item.id === model.trim())?.supported_parameters?.includes("structured_outputs");
   const eligible = allowsChanges || skill === "grade";
   const structured = Boolean(eligible && supported);
   const toolsEnabled = Boolean(allowTools && models?.find(item => item.id === model.trim())?.supported_parameters?.includes("tools"));
   const mode = structured ? "構造化出力を使います（変更提案または採点の講評で、取得したモデル一覧に対応の記載があります）" : `構造化出力を使いません（${!eligible ? "変更を提案しない種類です" : models === null ? "モデル一覧を取得していません" : "モデルの対応を確認できません"}）`;
-  const messages = [{ role: "system", content: buildSystemPrompt(skill, { structured, toolsEnabled }) }, ...history.map(({ role, content, compact, tool_calls, tool_call_id }) => {
+  const messages = [{ role: "system", content: buildSystemPrompt(skill, { structured, toolsEnabled }) }, ...(includeHistory || resendHistory ? history : []).map(({ role, content, compact, tool_calls, tool_call_id }) => {
     if (role === "assistant" && Array.isArray(tool_calls)) return { role, content, tool_calls };
     if (role === "tool" && typeof tool_call_id === "string" && typeof content === "string") return { role, tool_call_id, content: resendHistory ? content : (compact ?? content) };
     if (!["user", "assistant"].includes(role) || typeof content !== "string") throw new ChatError("preview");
