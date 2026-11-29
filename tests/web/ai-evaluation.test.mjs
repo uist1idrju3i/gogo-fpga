@@ -73,6 +73,7 @@ for (const item of evaluationCases) {
 
       const text = formatAnswer(item, structured);
       const result = parseAiAnswer(await receive(preview, text), preview, files);
+      if (structured) assert.equal(result.answer, item.answer ?? "講評を採点の項目に表示しました。点数は端末で計算したものです。");
       assert.deepEqual(result.proposals.rejected, []);
       assert.deepEqual(result.proposals.valid.map(({ path, content }) => [path, content]),
         item.change ? [[item.change.path, item.expectedContent]] : []);
