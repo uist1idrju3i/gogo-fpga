@@ -1,5 +1,6 @@
 import { PROPOSAL_LIMITS, parseProposals, validateProposals } from "./ai-proposals.mjs";
 import { parseGradeComments } from "./ai-grading.mjs";
+import { aiSkill } from "./ai-skills.mjs";
 
 export function parseAiAnswer(text, { skill, structured, user }, files) {
   if (skill === "grade") {
@@ -8,7 +9,7 @@ export function parseAiAnswer(text, { skill, structured, user }, files) {
     const grade = parseGradeComments(text, { structured, rubric });
     return { answer: grade.error ? text : "講評を採点の項目に表示しました。点数は端末で計算したものです。", grade, proposals: { valid: [], rejected: [] } };
   }
-  if (skill === "teach") return { answer: text, proposals: { valid: [], rejected: [] } };
+  if (!aiSkill(skill)?.allowsChanges) return { answer: text, proposals: { valid: [], rejected: [] } };
   return structured ? parseStructuredAnswer(text, files) : { answer: text, proposals: parseProposals(text, files) };
 }
 

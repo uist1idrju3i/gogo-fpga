@@ -56,12 +56,18 @@ export function validateProposals(changes, files) {
 }
 
 export function parseProposals(text, files) {
-  const blocks = [...text.matchAll(/^```gogo-fpga-(?:changes|edits)[^\S\r\n]*\r?\n([\s\S]*?)\r?\n```[^\S\r\n]*$/gm)];
+  const blocks = [...text.matchAll(/^```gogo-fpga-(changes|edits)[^\S\r\n]*\r?\n([\s\S]*?)\r?\n```[^\S\r\n]*$/gm)];
   if (!blocks.length) return { valid: [], rejected: [] };
   try {
     if (blocks.length !== 1) throw new Error();
-    const body = JSON.parse(blocks[0][1]);
-    return validateProposals(body?.changes, files);
+    const [, kind, json] = blocks[0];
+    const body = JSON.parse(json);
+    const field = kind === "changes" ? "content" : "edits";
+    if (!body || Object.keys(body).length !== 1 || !Array.isArray(body.changes) ||
+        !body.changes.every(change => change && Object.hasOwn(change, field) &&
+          Object.keys(change).every(key => ["path", "reason", field].includes(key)) &&
+          (change.reason === undefined || typeof change.reason === "string"))) throw new Error();
+    return validateProposals(body.changes, files);
   } catch { return { valid: [], rejected: [rejected("", "提案の JSON を確認できません。本文だけを表示します。")] }; }
 }
 
