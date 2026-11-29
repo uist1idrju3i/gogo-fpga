@@ -1,10 +1,10 @@
-import { createChatPreview, selectableFiles, sendChatPreview } from "./openrouter-chat.mjs";
+import { createChatPreview, selectableFiles, sendChatPreview, toolResultPreview } from "./openrouter-chat.mjs";
 import { proposalDiff, proposalSnapshot } from "./ai-proposals.mjs";
 import { AI_CHAT_INITIAL_STATE, transitionAiChat } from "./ai-chat-flow.mjs";
 import { AI_SKILLS } from "./ai-skills.mjs";
 import { formatUsage } from "./ai-usage.mjs";
 import { compactUserTurn, compactToolResult } from "./ai-history.mjs";
-import { READ_TOOL_LIMITS, TOOL_REFUSAL, readToolResult, captureToolWorkspace, sameToolWorkspace, toolResultPreview } from "./ai-read-tools.mjs";
+import { READ_TOOL_LIMITS, TOOL_REFUSAL, isReadTool, readToolResult, captureToolWorkspace, sameToolWorkspace } from "./ai-read-tools.mjs";
 import { parseAiAnswer } from "./ai-structured.mjs";
 import { parseAiReferences } from "./ai-references.mjs";
 import { loadRubric, scoreRubric } from "./ai-grading.mjs";
@@ -124,8 +124,10 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
     const current = workspace.getContext();
     if (!current || !pendingTools) return;
     pendingTools.captured = captureToolWorkspace(current);
-    pendingTools.results = pendingTools.calls.map((call, index) => index >= READ_TOOL_LIMITS.calls ? TOOL_REFUSAL : readToolResult(call, current.files));
-    pendingTools.decisions = pendingTools.calls.map((call, index) => index >= READ_TOOL_LIMITS.calls || !["read_file", "list_files"].includes(call.function.name) ? pendingTools.results[index] : null);
+    const files = pendingTools.captured.files, textFiles = new Map(selectableFiles(files));
+    pendingTools.results = pendingTools.calls.map(({ function: { name, arguments: args } }, index) =>
+      index >= READ_TOOL_LIMITS.calls ? TOOL_REFUSAL : readToolResult(name, args, files, textFiles));
+    pendingTools.decisions = pendingTools.calls.map((call, index) => index >= READ_TOOL_LIMITS.calls || !isReadTool(call.function.name) ? pendingTools.results[index] : null);
     renderToolCards();
   }
   function renderToolCards() {
@@ -143,7 +145,7 @@ export function initializeAiChatUI({ panel, getKey, workspace, revisions, showPa
       result.textContent = stale ? "古い結果は送信できません。" : pendingTools.results[index];
       decision.textContent = pendingTools.decisions[index] === null ? "未確認" : "確認済み（次の送信内容で再確認できます）";
       card.append(title, args, result, decision);
-      if (index < READ_TOOL_LIMITS.calls && ["read_file", "list_files"].includes(call.function.name)) {
+      if (index < READ_TOOL_LIMITS.calls && isReadTool(call.function.name)) {
         for (const [label, accept] of [["この結果を返す", true], ["拒否する", false]]) {
           const button = document.createElement("button"); button.type = "button"; button.textContent = label;
           button.disabled = stale || busy();

@@ -6,7 +6,11 @@ import { summarizeProject } from "./ai-project-summary.mjs";
 import { aiKnowledge, aiStage } from "./ai-knowledge.mjs";
 import { parseUsage } from "./ai-usage.mjs";
 import { gradeCommentSchema, validateRubric } from "./ai-grading.mjs";
-import { TOOL_DEFINITIONS } from "./ai-read-tools.mjs";
+import { READ_TOOLS, READ_TOOL_LIMITS, TOOL_REFUSAL, readToolFile } from "./ai-read-tools.mjs";
+
+const toolDefinitions = () => READ_TOOLS.map(({ name, description, properties }) => ({
+  type: "function", function: { name, description, parameters: { type: "object", properties, required: Object.keys(properties), additionalProperties: false } },
+}));
 
 export const CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
 export const MAX_CHAT_BYTES = 2 * 1024 * 1024;
@@ -51,10 +55,32 @@ export function createChatPreview({ model, prompt, skill = "consult", hintLevel 
   const body = JSON.stringify({ model: model.trim(), stream: true, messages, ...(structured ? {
     response_format: { type: "json_schema", json_schema: { name: skill === "grade" ? "gogo_fpga_grade" : "gogo_fpga_answer", strict: true, schema: skill === "grade" ? gradeCommentSchema(grading.rubric) : answerSchema() } },
     provider: { require_parameters: true },
-  } : {}), ...(toolsEnabled ? { tools: TOOL_DEFINITIONS, tool_choice: "auto", provider: { require_parameters: true } } : {}) }, null, 2);
+  } : {}), ...(toolsEnabled ? { tools: toolDefinitions(), tool_choice: "auto", provider: { require_parameters: true } } : {}) }, null, 2);
   if (chatByteLength(body) > MAX_CHAT_BYTES) throw new ChatError("size");
   return Object.freeze({ url: CHAT_URL, body, bytes: chatByteLength(body),
     user, skill, structured, toolsEnabled, mode, headers: Object.freeze({ "Content-Type": "application/json", "X-OpenRouter-Title": utf8Header("午後のFPGA"), "HTTP-Referer": origin }) });
+}
+
+export function toolResultPreview(selected, calls, results, content = null, files = new Map()) {
+  if (calls.length !== results.length || !selected.toolsEnabled || (selected.toolRound ?? 0) >= READ_TOOL_LIMITS.rounds) throw new ChatError("preview");
+  const assistant = { role: "assistant", content, tool_calls: calls };
+  const messages = [assistant, ...calls.map((call, index) => ({ role: "tool", tool_call_id: call.id, content: index >= READ_TOOL_LIMITS.calls ? TOOL_REFUSAL : results[index] }))];
+  if (messages.some(message => message.role === "tool" && typeof message.content !== "string")) throw new ChatError("preview");
+  const payload = JSON.parse(selected.body), toolRound = (selected.toolRound ?? 0) + 1;
+  payload.messages.push(...messages);
+  if (toolRound >= READ_TOOL_LIMITS.rounds) { delete payload.tools; delete payload.tool_choice; }
+  const body = JSON.stringify(payload, null, 2);
+  if (chatByteLength(body) > MAX_CHAT_BYTES) throw new ChatError("size");
+  const sentFiles = new Map(selected.sentFiles ?? JSON.parse(selected.user).files.map(({ path, content }) => [path, content]));
+  const textFiles = new Map(selectableFiles(files));
+  calls.slice(0, READ_TOOL_LIMITS.calls).forEach((call, index) => {
+    if (call.function.name !== "read_file") return;
+    const file = readToolFile(call.function.arguments, files, textFiles);
+    if (file?.content !== undefined && chatByteLength(file.content) <= READ_TOOL_LIMITS.bytes && results[index] === file.content) sentFiles.set(file.path, file.content);
+  });
+  return Object.freeze({ ...selected, sentFiles, body, bytes: chatByteLength(body), toolRound, toolsEnabled: toolRound < READ_TOOL_LIMITS.rounds,
+    mode: toolRound >= READ_TOOL_LIMITS.rounds ? "読み取りの往復の上限に達したため、次はツールを付けずに送信します。" : selected.mode,
+    turnMessages: [...(selected.turnMessages ?? [{ role: "user", content: selected.user }]), ...messages] });
 }
 
 export function createSseParser(onDelta = () => {}) {

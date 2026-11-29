@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readToolResult, capToolResult, TOOL_REFUSAL, READ_TOOL_LIMITS, toolResultPreview, captureToolWorkspace, sameToolWorkspace } from "../../web/lib/ai-read-tools.mjs";
-import { createChatPreview, createSseParser, sendChatPreview, chatByteLength } from "../../web/lib/openrouter-chat.mjs";
+import { readToolResult as executeReadTool, capToolResult, TOOL_REFUSAL, READ_TOOL_LIMITS, captureToolWorkspace, sameToolWorkspace } from "../../web/lib/ai-read-tools.mjs";
+import { createChatPreview, createSseParser, sendChatPreview, chatByteLength, selectableFiles, toolResultPreview } from "../../web/lib/openrouter-chat.mjs";
 import { compactToolResult } from "../../web/lib/ai-history.mjs";
 const files = new Map([["src/top.v", "module top; endmodule"], ["日本語.bin", new Uint8Array([255])], ["text.txt", new TextEncoder().encode("資料")], ["bad.txt", new Uint8Array([0])]]);
 const call = (name = "read_file", args = { path: "src/top.v" }, id = "call_1") => ({ id, type: "function", function: { name, arguments: JSON.stringify(args) } });
+const readToolResult = ({ function: { name, arguments: args } }, files) =>
+  executeReadTool(name, args, files, new Map(selectableFiles(files)));
 const options = { model: "model", prompt: "相談", origin: "http://localhost" };
 const models = [{ id: "model", supported_parameters: ["tools", "structured_outputs"] }];
 const event = choice => `data: ${JSON.stringify({ choices: [choice] })}\n\n`;
@@ -70,12 +72,13 @@ test("tool results compact to SHA-256 and UTF-8 bytes on later turns, with expli
   assert.equal(JSON.parse(compact).bytes, 6); assert.match(JSON.parse(compact).sha256, /^[a-f0-9]{64}$/);
   const history = [{ role: "assistant", content: null, tool_calls: [call()] }, { role: "tool", tool_call_id: "call_1", content: "資料", compact }];
   for (const resendHistory of [false, true]) {
-    const body = JSON.parse(createChatPreview({ ...options, history, resendHistory }).body);
+    const body = JSON.parse(createChatPreview({ ...options, history, includeHistory: true, resendHistory }).body);
     assert.equal(body.messages[2].content, resendHistory ? "資料" : compact);
     assert.deepEqual(body.messages[1].tool_calls, [call()]);
   }
 });
 test("workspace confirmation detects changes, additions, removals and project switches", () => {
+  assert.equal(sameToolWorkspace(null, null), false);
   const workspace = { projectId: "project", files: new Map(files) }, captured = captureToolWorkspace(workspace);
   assert.equal(sameToolWorkspace(captured, workspace), true);
   for (const next of [{ ...workspace, projectId: "other" }, { ...workspace, files: new Map() }, { ...workspace, files: new Map([...files, ["src/top.v", "new"]]) }]) assert.equal(sameToolWorkspace(captured, next), false);
