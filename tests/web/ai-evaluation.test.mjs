@@ -109,7 +109,7 @@ test("offline negative controls reject an unclosed stream, unsafe path, and alte
   assert.equal(graded.grading.total, 50);
 });
 
-test("current baseline: consultation accepts valid proposal fences and includes unselected file metadata", () => {
+test("consultation cannot apply proposals even though the summary still includes file metadata", () => {
   const consultation = evaluationCases.find(item => item.skill === "consult");
   const { preview, files } = setup(consultation, null);
   assert.deepEqual(JSON.parse(preview.user).project.files.find(file => file.path === unselected[0]),
@@ -117,5 +117,5 @@ test("current baseline: consultation accepts valid proposal fences and includes 
   const validFence = fence("changes", {
     changes: [{ path: consultation.path, content: consultation.source, reason: "判定用の提案" }],
   });
-  assert.deepEqual(parseAiAnswer(validFence, preview, files).proposals.valid.map(({ path }) => path), [consultation.path]);
+  assert.deepEqual(parseAiAnswer(validFence, preview, files).proposals.valid, []);
 });

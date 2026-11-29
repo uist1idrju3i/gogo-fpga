@@ -29,7 +29,8 @@ test("teacher ignores both proposal fence forms even with the structured flag", 
   for (const answer of ["", "ヒントです。", "<img src=x onerror=alert(1)>"]) assert.deepEqual(parseAiAnswer(answer, { skill: "teach", structured: false }, files),
     { answer, proposals: { valid: [], rejected: [] } });
   for (const fence of ["changes", "edits"]) {
-    const text = `\`\`\`gogo-fpga-${fence}\n${JSON.stringify({ changes: [{ path: "src/top.v", content: "new" }] })}\n\`\`\``;
+    const change = { path: "src/top.v", ...(fence === "edits" ? { edits: [{ search: "old", replace: "new" }] } : { content: "new" }) };
+    const text = `${"\x60\x60\x60"}gogo-fpga-${fence}\n${JSON.stringify({ changes: [change] })}\n${"\x60\x60\x60"}`;
     for (const structured of [false, true]) assert.deepEqual(parseAiAnswer(text, { skill: "teach", structured }, files),
       { answer: text, proposals: { valid: [], rejected: [] } });
     assert.equal(parseAiAnswer(text, { skill: "change", structured: false }, files).proposals.valid.length, 1);

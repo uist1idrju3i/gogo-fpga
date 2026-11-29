@@ -3,7 +3,23 @@ import test from "node:test";
 import { CHAT_URL, createChatPreview, createSseParser, sendChatPreview, selectableFiles, utf8Header } from "../../web/lib/openrouter-chat.mjs";
 
 const token = (text) => `data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\r\n\r\n`;
-const data = `: OPENROUTER PROCESSING\r\n\r\n${token("午後")}${token("のFPGA")}data: [DONE]\r\n\r\n`;
+const finish = choice => `data: ${JSON.stringify({ choices: [choice] })}\r\n\r\n`;
+const data = `: OPENROUTER PROCESSING\r\n\r\n${token("午後")}${token("のFPGA")}${finish({ finish_reason: "stop" })}data: [DONE]\r\n\r\n`;
+
+test("a terminal marker does not turn refusals or truncated output into a completed answer", async () => {
+  for (const [choices, code] of [
+    [[{ finish_reason: "length" }], "truncated"],
+    [[{ finish_reason: "content_filter" }], "refusal"],
+    [[{ delta: { refusal: "no" }, finish_reason: "stop" }], "refusal"],
+    [[{ finish_reason: "error" }], "provider"],
+    [[{ finish_reason: "unknown" }], "response"],
+    [[{ finish_reason: "stop" }, { finish_reason: "length" }], "response"],
+    [[], "response"],
+  ]) {
+    const body = token("partial") + choices.map(finish).join("") + "data: [DONE]\n\n";
+    await assert.rejects(sendChatPreview(preview(), { key: "fixture", fetchImpl: async () => response([new TextEncoder().encode(body)]) }), { code });
+  }
+});
 const preview = () => createChatPreview({ model: "openrouter/auto", prompt: "説明してください", origin: "https://example.test", files: [["src/top.v", "module top; endmodule"]] });
 test("preview includes skill and content-free project summary, exposing only selected file contents", () => {
   const files = new Map([["src/top.v", "module top; endmodule"], ["tests/private.v", "unselected secret"]]);

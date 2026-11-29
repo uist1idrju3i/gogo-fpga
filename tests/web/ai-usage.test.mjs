@@ -5,7 +5,7 @@ import { createSseParser, createChatPreview, sendChatPreview } from "../../web/l
 
 const usage = { prompt_tokens: 120, completion_tokens: 30, cost: 0.00042,
   prompt_tokens_details: { cached_tokens: 40 }, completion_tokens_details: { reasoning_tokens: 10 } };
-const stream = `data: {"choices":[{"delta":{"content":"説明"}}]}\r\n\r\ndata: ${JSON.stringify({ choices: [], usage })}\r\n\r\ndata: [DONE]\r\n\r\n`;
+const stream = `data: {"choices":[{"delta":{"content":"説明"},"finish_reason":"stop"}]}\r\n\r\ndata: ${JSON.stringify({ choices: [], usage })}\r\n\r\ndata: [DONE]\r\n\r\n`;
 
 test("terminal usage-only SSE chunk survives every text boundary without changing text", () => {
   for (let i = 0; i <= stream.length; i++) {

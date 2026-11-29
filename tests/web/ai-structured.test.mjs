@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answerSchema, parseStructuredAnswer } from "../../web/lib/ai-structured.mjs";
+import { answerSchema, parseAiAnswer, parseStructuredAnswer } from "../../web/lib/ai-structured.mjs";
 import { PROPOSAL_LIMITS } from "../../web/lib/ai-proposals.mjs";
 import { createChatPreview } from "../../web/lib/openrouter-chat.mjs";
 import { buildSystemPrompt } from "../../web/lib/ai-skills.mjs";
@@ -9,6 +9,16 @@ const options = { model: "example/model", prompt: "提案してください", sk
 const models = [{ id: options.model, supported_parameters: ["structured_outputs"] }];
 const change = { path: "src/top.v", content: "module top; endmodule", reason: "理由" };
 const fullChange = { ...change, edits: null };
+test("only change, testbench and formal can produce applicable changes in any response mode", () => {
+  for (const skill of ["consult", "explain", "review", "teach", "grade", "unknown", "change", "testbench", "formal"]) {
+    for (const structured of [false, true]) {
+      const response = structured ? JSON.stringify({ answer: "説明", changes: [fullChange] })
+        : "\x60\x60\x60gogo-fpga-changes\n" + JSON.stringify({ changes: [change] }) + "\n\x60\x60\x60";
+      const result = parseAiAnswer(response, { skill, structured, user: "{}" }, new Map());
+      assert.deepEqual(result.proposals.valid, ["change", "testbench", "formal"].includes(skill) ? [change] : []);
+    }
+  }
+});
 test("strict schema requires every field and rejects additional properties", () => {
   const schema = answerSchema();
   assert.deepEqual(schema.required, ["answer", "changes"]);

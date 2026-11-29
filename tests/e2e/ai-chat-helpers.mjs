@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 export const CHAT_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
-export const chatEvent = (text) => `data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\r\n\r\n`;
+export const chatEvent = (text) => `data: ${JSON.stringify({ choices: [{ delta: { content: text }, finish_reason: "stop" }] })}\r\n\r\n`;
 export const proposalReply = (changes) => `変更理由を確認してください。\n\`\`\`gogo-fpga-changes\n${JSON.stringify({ changes })}\n\`\`\``;
 
 export async function prepareChat(page, { reply = "説明です。", status = 200, usage } = {}) {

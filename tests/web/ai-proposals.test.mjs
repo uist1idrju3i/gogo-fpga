@@ -4,6 +4,15 @@ import { PROPOSAL_LIMITS, createProposalEditor, parseProposals, proposalDiff, pr
 
 const initial = () => new Map([["src/top.v", "old\n"], ["constraints/tangnano9k.cst", "pins"], ["libraries/demo/sources/x.v", "library"], ["build/top.fs", new Uint8Array([0, 1])]]);
 const change = (path = "src/top.v", content = "new\n") => ({ path, content, reason: "test" });
+
+test("proposal fences reject unknown keys and the wrong proposal form", () => {
+  for (const body of [{ changes: [change()], extra: true }, { changes: [{ ...change(), extra: true }] },
+    { changes: [{ path: "src/top.v", edits: [{ search: "old", replace: "new" }] }] }]) {
+    const result = parseProposals("\x60\x60\x60gogo-fpga-changes\n" + JSON.stringify(body) + "\n\x60\x60\x60", new Map());
+    assert.deepEqual(result.valid, []);
+    assert.match(result.rejected[0].reason, /JSON/);
+  }
+});
 test("proposal fences, unified diffs, malformed JSON and no proposal", () => {
   const files = initial();
   assert.equal(parseProposals("plain text", files).valid.length, 0);

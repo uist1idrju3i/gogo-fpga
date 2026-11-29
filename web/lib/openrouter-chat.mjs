@@ -1,6 +1,6 @@
 import { isLibraryPath } from "./libraries.mjs";
 import { validatePath } from "./project.mjs";
-import { AI_SKILLS, buildSystemPrompt } from "./ai-skills.mjs";
+import { aiSkill, buildSystemPrompt } from "./ai-skills.mjs";
 import { answerSchema } from "./ai-structured.mjs";
 import { summarizeProject } from "./ai-project-summary.mjs";
 import { parseUsage } from "./ai-usage.mjs";
@@ -33,7 +33,7 @@ export function createChatPreview({ model, prompt, skill = "consult", hintLevel 
   if (skill === "teach" && ![1, 2, 3].includes(hintLevel)) throw new ChatError("preview");
   if (skill === "grade") validateRubric(grading?.rubric);
   const user = JSON.stringify({ request: skill === "teach" ? `ヒントの段階: ${hintLevel}\n${prompt}` : prompt, skill, project: summarizeProject(project), files: selectableFiles(new Map(files)).map(([path, content]) => ({ path, content })), logs, problems, ...(skill === "grade" ? { grading } : {}) }, null, 2);
-  const allowsChanges = AI_SKILLS.find(item => item.id === skill)?.allowsChanges;
+  const allowsChanges = aiSkill(skill)?.allowsChanges;
   const supported = models?.find(item => item.id === model.trim())?.supported_parameters?.includes("structured_outputs");
   const eligible = allowsChanges || skill === "grade";
   const structured = Boolean(eligible && supported);
@@ -84,7 +84,11 @@ export function createSseParser(onDelta = () => {}) {
         if (value?.error) throw new ChatError("provider");
         if (value?.usage !== undefined) usage = parseUsage(value.usage);
         const choice = value?.choices?.[0];
-        if (choice?.finish_reason) finishReason = choice.finish_reason;
+        if (choice?.finish_reason != null) {
+          if (typeof choice.finish_reason !== "string" || finishReason !== null && finishReason !== choice.finish_reason) throw new ChatError("response");
+          finishReason = choice.finish_reason;
+        }
+        if (choice?.delta?.refusal != null && choice.delta.refusal !== "") throw new ChatError("refusal");
         if (choice?.delta?.tool_calls !== undefined) {
           if (!Array.isArray(choice.delta.tool_calls)) throw new ChatError("response");
           for (const delta of choice.delta.tool_calls) {
@@ -134,11 +138,14 @@ export async function sendChatPreview(preview, { key, signal, onDelta, onToolCal
     }
     signal?.throwIfAborted();
     if (!parser.done) throw new ChatError("incomplete");
+    if (parser.finishReason === "length") throw new ChatError("truncated");
+    if (parser.finishReason === "content_filter") throw new ChatError("refusal");
+    if (parser.finishReason === "error") throw new ChatError("provider");
     if (parser.finishReason === "tool_calls") {
       const calls = parser.toolCalls;
       if (!preview.toolsEnabled || !onToolCalls || !calls.length || calls.some(call => !call.id || !call.function.name) || new Set(calls.map(call => call.id)).size !== calls.length) throw new ChatError("response");
       onToolCalls(calls);
-    } else if (parser.toolCalls.length) throw new ChatError("response");
+    } else if (parser.finishReason !== "stop" || parser.toolCalls.length) throw new ChatError("response");
     onUsage(parser.usage);
     return parser.text;
   } catch (error) {

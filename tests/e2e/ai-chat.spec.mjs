@@ -32,6 +32,7 @@ test("continuation proposals cannot overwrite edits made while tools were pendin
   await prepareChat(page);
   const original = await projectFile(page);
   await toolChat(page, [{ name: "list_files", args: '{}' }], proposalReply([{ path: "src/top.v", reason: "説明", content: original + "\n// proposed\n" }]));
+  await page.locator("#ai-skill").selectOption("change");
   await previewAndSend(page);
   await page.locator(".cm-content").press("Control+Home"); await page.locator(".cm-content").pressSequentially("// keep my edit\n");
   await expect(page.locator("#project-status")).toHaveText("保存しました。");
@@ -82,6 +83,7 @@ for (const board of ["tangnano1k", "tangnano4k", "tangnano9k", "tangnano20k"]) {
     await expect(page.locator("#project-status")).toHaveText("保存しました。"); await page.locator("#right-tab-ai").click();
     const content = await projectFile(page);
     const requests = await toolChat(page, [{ name: "read_file", args: '{"path":"src/top.v"}' }], proposalReply([{ path: "src/top.v", reason: "確認した変更", content: content + "\n// checked\n" }]), "入力は負論理として確認します。");
+    await page.locator("#ai-skill").selectOption("change");
     const first = await previewAndSend(page);
     expect(JSON.parse(first).tools).toHaveLength(2);
     await expect(page.locator(".ai-tool-card")).toContainText(content);
@@ -347,6 +349,7 @@ async function applyLocalProposal(page, changes = [{ path: "src/ai_check.v", con
 }
 
 async function acceptLocalProposal(page) {
+  await page.locator("#ai-skill").selectOption("change");
   await previewAndSend(page, "変更を提案してください。");
   await page.locator(".ai-proposal button").filter({ hasText: "この変更を適用" }).click();
   await page.locator("#ai-apply-selected").click();
@@ -619,6 +622,7 @@ test("unconfigured tops and unsuccessful apply do not offer local verification",
       workspace: { getContext: () => context, isBusy: () => false },
       revisions: { canUndo: false, async apply() { if (failApply) throw new Error("apply failed"); } } });
   });
+  await page.locator("#ai-skill").selectOption("change");
   await previewAndSend(page, "変更してください。");
   await page.locator(".ai-proposal button").filter({ hasText: "この変更を適用" }).click();
   await page.locator("#ai-apply-selected").click();
@@ -806,7 +810,7 @@ test("malformed structured reply cannot apply, unsupported model keeps fence pat
   const changed = "module top; endmodule\n";
   await page.route("https://openrouter.ai/api/v1/chat/completions", route => route.fulfill({
     contentType: "text/event-stream", headers: { "Access-Control-Allow-Origin": new URL(page.url()).origin },
-    body: `data: ${JSON.stringify({ choices: [{ delta: { content: proposalReply([{ path: "src/top.v", content: changed, reason: "例" }]) } }] })}\n\ndata: [DONE]\n\n`,
+    body: `data: ${JSON.stringify({ choices: [{ delta: { content: proposalReply([{ path: "src/top.v", content: changed, reason: "例" }]) }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`,
   }));
   await page.locator("#ai-prompt").fill("提案してください。");
   await page.locator("#ai-preview-button").click();
@@ -982,6 +986,7 @@ test("connection comes first, disconnected chat collapses, and mobile diffs scro
   expect(await page.locator("#ai-disconnect").evaluate((element) => Boolean(element.compareDocumentPosition(document.querySelector("#ai-chat")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await page.setViewportSize({ width: 390, height: 900 });
   await page.locator("#toggle-board-pane").click();
+  await page.locator("#ai-skill").selectOption("change");
   await previewAndSend(page);
   const diff = page.locator(".ai-diff").first();
   await expect(diff).not.toContainText("Index:");
@@ -1070,6 +1075,7 @@ test("selection edits and source edits invalidate the preview without any chat r
 test("streaming is visible, stop aborts, and partial fenced changes can never be applied", async ({ page }) => {
   await slowChat(page);
   await prepareChat(page, { reply: proposalReply([{ path: "src/top.v", content: "module changed; endmodule", reason: "test" }]) });
+  await page.locator("#ai-skill").selectOption("change");
   const before = await projectFile(page);
   await page.locator("#ai-prompt").fill("変更を提案してください。"); await page.locator("#ai-preview-button").click(); await page.locator("#ai-send").click();
   await expect(page.locator("#ai-chat")).toHaveAttribute("data-state", "streaming");
@@ -1083,6 +1089,7 @@ test("per-file decisions, batch apply and undo preserve one revision and stale a
   await prepareChat(page, { reply: proposalReply([{ path: "src/top.v", content: changed, reason: "配線の例" }, { path: "tests/new.v", content: "module new_tb; endmodule\n", reason: "テストの例" }]) });
   const before = await projectFile(page);
   await page.locator("#synthesis-button").click(); await expect(page.locator("#synthesis-stage")).toHaveText("ビルド完了", { timeout: 120000 });
+  await page.locator("#ai-skill").selectOption("change");
   await previewAndSend(page, "変更を提案してください。");
   await expect(page.locator(".ai-proposal pre").first()).toContainText("@@");
   await page.locator('.ai-proposal[data-path="tests/new.v"] button').filter({ hasText: "却下" }).click();
@@ -1118,14 +1125,25 @@ test("per-file decisions, batch apply and undo preserve one revision and stale a
 
 test("malicious paths are visible and cannot be selected or applied", async ({ page }) => {
   await prepareChat(page, { reply: proposalReply([{ path: "../secret.v", content: "bad" }, { path: "constraints/tangnano9k.cst", content: "bad pins" }, { path: "libraries/demo/sources/x.v", content: "bad library" }]) });
+  await page.locator("#ai-skill").selectOption("change");
   const before = await projectFile(page); await previewAndSend(page);
   await expect(page.locator("#ai-rejected-paths")).toContainText("適用できないパス");
   await expect(page.locator("#ai-rejected-paths")).toContainText("ピン設定");
   await expect(page.locator("#ai-proposals")).toBeHidden(); expect(await projectFile(page)).toBe(before);
 });
 
+test("read-only consultation displays text without an applicable proposal", async ({ page }) => {
+  await prepareChat(page, { reply: proposalReply([{ path: "src/top.v", content: "module changed; endmodule", reason: "test" }]) });
+  const before = await projectFile(page);
+  await previewAndSend(page);
+  await expect(page.locator("#ai-chat-response")).toContainText("gogo-fpga-changes");
+  await expect(page.locator("#ai-proposals")).toBeHidden();
+  expect(await projectFile(page)).toBe(before);
+});
+
 test("changed files block applying a previously received proposal", async ({ page }) => {
   await prepareChat(page, { reply: proposalReply([{ path: "src/top.v", content: "module changed; endmodule", reason: "test" }]) });
+  await page.locator("#ai-skill").selectOption("change");
   await previewAndSend(page);
   await page.locator(".cm-content").click(); await page.keyboard.press("Control+End"); await page.keyboard.type("\n// keep this edit");
   await page.locator(".ai-proposal button").filter({ hasText: "この変更を適用" }).click(); await page.locator("#ai-apply-selected").click();
