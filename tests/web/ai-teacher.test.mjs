@@ -19,10 +19,12 @@ test("teacher retains shared policy, three hint levels and no structured output"
     assert.equal(body.response_format, undefined);
     assert.equal(body.provider, undefined);
     assert.equal(body.messages.at(-1).content, preview.user);
-    assert.equal(JSON.parse(preview.user).request, `ヒントの段階: ${hintLevel ?? 1}\n${options.prompt}`);
+    assert.equal(JSON.parse(preview.user).request, options.prompt);
+    assert.equal(JSON.parse(preview.user).hintLevel, hintLevel ?? 1);
   }
   for (const hintLevel of [null, 0, 4, 1.5, "2", NaN]) assert.throws(() => createChatPreview({ ...options, hintLevel }), { code: "preview" });
   assert.equal(JSON.parse(createChatPreview({ ...options, skill: "consult", hintLevel: 3 }).user).request, options.prompt);
+  assert.equal(JSON.parse(createChatPreview({ ...options, skill: "consult", hintLevel: 3 }).user).hintLevel, undefined);
 });
 test("teacher ignores both proposal fence forms even with the structured flag", () => {
   const files = new Map([["src/top.v", "old"]]);

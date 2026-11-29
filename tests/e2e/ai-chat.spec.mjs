@@ -275,12 +275,12 @@ for (const board of ["tangnano1k", "tangnano4k", "tangnano9k", "tangnano20k"]) {
     await page.locator("#ai-prompt").fill("回路を自分で直すためのヒントをください。");
     await page.locator("#ai-preview-button").click();
     const initial = JSON.parse(await page.locator("#ai-preview-body").inputValue());
-    expect(JSON.parse(initial.messages.at(-1).content).request).toContain("ヒントの段階: 1");
+    expect(JSON.parse(initial.messages.at(-1).content).hintLevel).toBe(1);
     await page.locator("#ai-preview-cancel").click();
     await page.locator("#ai-hint-level").selectOption("2");
     const body = await previewAndSend(page, "回路を自分で直すためのヒントをください。");
     expect(requests[0].postData()).toBe(body);
-    expect(JSON.parse(JSON.parse(body).messages.at(-1).content).request).toContain("ヒントの段階: 2");
+    expect(JSON.parse(JSON.parse(body).messages.at(-1).content).hintLevel).toBe(2);
     expect(JSON.parse(body).response_format).toBeUndefined();
     expect(JSON.parse(body).provider).toBeUndefined();
     await expect(page.locator(".ai-source-reference")).toHaveCount(2);
@@ -313,6 +313,8 @@ test("teacher ignores proposal fences and clears annotations on send, edits and 
   const requests = await prepareChat(page, { reply });
   await page.locator("#ai-skill").selectOption("teach");
   await page.locator("#ai-hint-level").selectOption("3");
+  await page.locator("#ai-context-picker summary").click();
+  await page.locator('#ai-context-files input[value="src/top.v"]').check();
   const original = await projectFile(page);
   await previewAndSend(page, "段階3のヒントをください。");
   await expect(page.locator(".ai-source-reference")).toHaveCount(1);

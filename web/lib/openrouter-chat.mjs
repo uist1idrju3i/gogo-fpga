@@ -35,7 +35,7 @@ export function createChatPreview({ model, prompt, skill = "consult", hintLevel 
   if (skill === "grade") validateRubric(grading?.rubric);
   const summary = summarizeProject(project, { fileList: includeFileList, settings: includeSettings });
   const stage = aiStage(skill, logs);
-  const user = JSON.stringify({ request: skill === "teach" ? `ヒントの段階: ${hintLevel}\n${prompt}` : prompt, skill, stage, project: summary, facts: aiKnowledge(summary, stage), files: selectableFiles(new Map(files)).map(([path, content]) => ({ path, content })), logs, problems, ...(skill === "grade" ? { grading } : {}) }, null, 2);
+  const user = JSON.stringify({ request: prompt, skill, ...(skill === "teach" ? { hintLevel } : {}), stage, project: summary, facts: aiKnowledge(summary, stage), files: selectableFiles(new Map(files)).map(([path, content]) => ({ path, content })), logs, problems, ...(skill === "grade" ? { grading } : {}) }, null, 2);
   const allowsChanges = aiSkill(skill)?.allowsChanges;
   const supported = models?.find(item => item.id === model.trim())?.supported_parameters?.includes("structured_outputs");
   const eligible = allowsChanges || skill === "grade";

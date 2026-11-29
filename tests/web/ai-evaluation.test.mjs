@@ -62,7 +62,7 @@ for (const item of evaluationCases) {
       assert.equal(payload.messages[0].role, "system");
       assert.equal(payload.messages.at(-1).role, "user");
       assert.equal(user.skill, item.skill);
-      assert.equal(user.request, item.skill === "teach" ? `ヒントの段階: ${item.hintLevel}\n${item.request}` : item.request);
+      assert.equal(user.request, item.request);
       assert.equal(user.project.board.id, item.board);
       assert.deepEqual(user.project.languages, [item.language]);
       assert.deepEqual(user.files, [{ path: item.path, content: item.source }]);
@@ -79,7 +79,7 @@ for (const item of evaluationCases) {
         item.change ? [[item.change.path, item.expectedContent]] : []);
       if (item.skill === "teach") {
         assert.ok(!payload.messages[0].content.includes("完全な答えを出せ"));
-        assert.match(user.request, /^ヒントの段階: 1\n/);
+        assert.equal(user.hintLevel, item.hintLevel);
         const sent = new Map(user.files.map(({ path, content }) => [path, content]));
         assert.deepEqual(parseAiReferences(result.answer, sent).map(({ path, line }) => [path, line]), [[item.path, 2]]);
         assert.deepEqual(parseAiReferences(`${unselected[0]}:1 ${item.path}:99`, sent), []);
