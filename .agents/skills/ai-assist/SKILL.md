@@ -74,12 +74,12 @@ git diff --check
 
 ## API を変える前に読む資料
 
-- [OpenRouter の認証](https://openrouter.ai/docs/api-reference/authentication)
-- [OAuth PKCE](https://openrouter.ai/docs/use-cases/oauth-pkce)
-- [Chat Completions のストリーミング](https://openrouter.ai/docs/api-reference/streaming)
+- [OpenRouter の認証](https://openrouter.ai/docs/api_reference/authentication)
+- [OAuth PKCE](https://openrouter.ai/docs/guides/overview/auth/oauth)
+- [Chat Completions のストリーミング](https://openrouter.ai/docs/api_reference/streaming)
 - [アプリ帰属のヘッダー](https://openrouter.ai/docs/app-attribution)
-- [使用量](https://openrouter.ai/docs/use-cases/usage-accounting)
-- [モデル一覧 API](https://openrouter.ai/docs/api-reference/list-available-models)
+- [使用量](https://openrouter.ai/docs/cookbook/administration/usage-accounting)
+- [モデル一覧 API](https://openrouter.ai/docs/api_reference/models)
 - [モデルの項目と価格](https://openrouter.ai/docs/guides/overview/models)
 - [構造化出力とストリーミング](https://openrouter.ai/docs/guides/features/structured-outputs)
 - [プロバイダーのパラメーター対応](https://openrouter.ai/docs/guides/routing/provider-selection)

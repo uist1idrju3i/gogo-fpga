@@ -24,8 +24,8 @@ fpga-agent が採用したものに限らず、OSS の FPGA 開発環境、ブ�
 | [ghdl-yosys-plugin](https://github.com/ghdl/ghdl-yosys-plugin) | Yosys から GHDL を呼ぶ plugin | GPL-3.0（LICENSE）。GHDL の議論では「Yosys に組み込むと Yosys が GPL になる」と書かれている | ブラウザーでは動的読み込みができず組み込みになるため、ISC の Yosys を保つ目的で使わない |
 | [NVC](https://github.com/nickg/nvc) | VHDL シミュレーター | GPL-3.0-or-later | T4。`--disable-llvm` で解釈実行にして Emscripten で WASM 化 |
 | [Icarus Verilog](https://github.com/steveicarus/iverilog) | Verilog シミュレーター | GPL-2.0 | T4。VeriSim の構成 |
-| Verilator | Verilog/SystemVerilog を C++ に変換 | LICENSE は LGPL-3.0 | 生成した C++ をブラウザーで翻訳する手段がないため将来。先行例 [tiny-tpu](https://github.com/deaneeth/tiny-tpu) は、事前にネイティブで変換・Emscripten でビルドした WASM を配る形で、IDE には向かない |
-| [sv-elab（旧 yosys-slang）](https://github.com/povik/yosys-slang) | SystemVerilog を Yosys 用のネットリストに展開 | ISC（GitHub の表示、`povik/sv-elab` へ移転済み） | 将来の SystemVerilog 対応の第一候補 |
+| Verilator | Verilog/SystemVerilog を C++ に変換 | LICENSE は LGPL-3.0 | 生成した C++ をブラウザーで翻訳する手段がないため将来。先行例 [tiny-tpu](https://github.com/tinycomputers/tiny-tpu) は、事前にネイティブで変換・Emscripten でビルドした WASM を配る形で、IDE には向かない |
+| [sv-elab（旧 yosys-slang）](https://github.com/povik/sv-elab) | SystemVerilog を Yosys 用のネットリストに展開 | ISC（GitHub の表示、`povik/sv-elab` へ移転済み） | 将来の SystemVerilog 対応の第一候補 |
 | [sv2v](https://github.com/zachjs/sv2v) | SystemVerilog → Verilog-2005 変換 | BSD-3-Clause | 将来の候補。Haskell 製のため WASM 化は未確認 |
 | [Verible](https://chipsalliance.github.io/verible/license.html) | SystemVerilog の構文解析・整形・lint | Apache-2.0 | Verilog の lint・整形の候補（WASM 化は未確認） |
 | [rust_hdl（vhdl_ls）](https://github.com/VHDL-LS/rust_hdl) | VHDL の言語サーバー（Rust、20 万行を 160 ms で解析と README に記載） | MPL-2.0 | エディターでの即時の診断・補完の候補。Rust なので WASM 化しやすいと見込む（仮説） |

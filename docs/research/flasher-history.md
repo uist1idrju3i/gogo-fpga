@@ -216,7 +216,7 @@ JSPI/pthread の基準 B（`-Os`、LTO なし、legacy の wasm 例外、固定 
 Tang Nano のフラッシュ容量は次のとおりです。1K は外付けフラッシュを搭載せず、パッドのみです。4K と 9K は 32 Mbit（4 MiB）、20K は 64 Mbit（8 MiB）の SPI フラッシュを搭載し、20K に内蔵フラッシュはありません。
 
 - Sipeed Wiki の比較表（1K/4K/9K/20K）：https://wiki.sipeed.com/hardware/en/tang/Tang-Nano-9K/Nano-9K.html
-- Sipeed Wiki の Tang Nano 20K ページ：https://wiki.sipeed.com/hardware/en/tang/Tang-Nano-20K/Nano-20K.html
+- Sipeed Wiki の Tang Nano 20K ページ：https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html
 
 ### Fake の GW1N 外付け SPI 経路
 

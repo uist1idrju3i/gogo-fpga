@@ -87,7 +87,7 @@ Blob URL は波形のダウンロードだけに使います。
 実装は `web/lib/openrouter-auth.mjs` と `web/lib/openrouter-ui.mjs`、
 検査は `tests/web/openrouter-auth.test.mjs` と `tests/e2e/openrouter-auth.spec.mjs` にあります。
 RFC 7636 Appendix B のベクトル、拒否・期限切れ・応答不正、保存の選択と削除、外部通信の遮断を検査します。
-S256の正しい組はverifier `dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk` とchallenge `E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM` です。当初の指定値との差をWeb CryptoとOpenSSLで独立に確かめ、検査の期待値を[RFC 7636 Appendix B](https://www.rfc-editor.org/rfc/rfc7636#appendix-B)に合わせて訂正しました。
+S256の正しい組はverifier `dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk` とchallenge `E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM` です。当初の指定値との差をWeb CryptoとOpenSSLで独立に確かめ、検査の期待値を[RFC 7636 Appendix B](https://www.rfc-editor.org/rfc/rfc7636.html#appendix-B)に合わせて訂正しました。
 Cloudflare Pagesでは複数の経路規則に一致したCSPも同時に効くため、Surferだけの例外ではなく、全経路を `frame-ancestors 'self'` にそろえました。`connect-src 'self' https://openrouter.ai` は変えていません。
 OpenRouter の実際のアカウントでのログインは、本リポジトリでは試していません。
 
@@ -99,9 +99,9 @@ AI の変更を適用した後は「適用した変更を手元で確かめる�
 
 会話はタブ内だけで保持し、「以前の会話を添える」を選んだときだけ送ります。過去の添付本文は SHA-256 と UTF-8 バイト数に置き換えますが、回答内の引用は残ります。「以前の添付本文も送り直す」を選ぶと過去の添付本文も送ります。ハッシュの計算中は次の確認を待ち、会話を消去した場合は計算結果も履歴に戻しません。
 
-応答の下には、返された入力・出力トークン数、キャッシュ・推論トークン数、費用を表示します。不正な値や欠けた項目は表示せず、使用量がなければその旨を示します。[Usage Accounting](https://openrouter.ai/docs/use-cases/usage-accounting) では Chat Completions も使用量を自動で返すため、要求パラメーターの追加や別の照会はしません。正常に応答を受け取り終えた場合だけ表示し、次の送信や会話の消去で前回の表示を消します。
+応答の下には、返された入力・出力トークン数、キャッシュ・推論トークン数、費用を表示します。不正な値や欠けた項目は表示せず、使用量がなければその旨を示します。[Usage Accounting](https://openrouter.ai/docs/cookbook/administration/usage-accounting) では Chat Completions も使用量を自動で返すため、要求パラメーターの追加や別の照会はしません。正常に応答を受け取り終えた場合だけ表示し、次の送信や会話の消去で前回の表示を消します。
 
-「モデル一覧を取得」を押したときだけ、認証が任意の [Models API](https://openrouter.ai/docs/api-reference/list-available-models) を鍵なしで照会します。起動やモデル入力では取得せず、一覧はメモリーだけに保持します。応答は最大 3 MiB とし、容量や形式が不正なら破棄します。入力候補とコンテキスト長、100万トークン当たりの入力・出力価格、構造化出力・ツール・推論の対応を表示します。価格で並べ替えず、価格が `0` なら無料、負数や解析できない値なら不明とします。確認画面では本文の UTF-8 1バイトを1トークンと数えて多めに推定し、コンテキスト長を超えたら警告します。[モデルごとに分割方法が違う](https://openrouter.ai/docs/guides/overview/models) ため、推定は実際の使用量や残りの出力可能量を保証しません。
+「モデル一覧を取得」を押したときだけ、認証が任意の [Models API](https://openrouter.ai/docs/api_reference/models) を鍵なしで照会します。起動やモデル入力では取得せず、一覧はメモリーだけに保持します。応答は最大 3 MiB とし、容量や形式が不正なら破棄します。入力候補とコンテキスト長、100万トークン当たりの入力・出力価格、構造化出力・ツール・推論の対応を表示します。価格で並べ替えず、価格が `0` なら無料、負数や解析できない値なら不明とします。確認画面では本文の UTF-8 1バイトを1トークンと数えて多めに推定し、コンテキスト長を超えたら警告します。[モデルごとに分割方法が違う](https://openrouter.ai/docs/guides/overview/models) ため、推定は実際の使用量や残りの出力可能量を保証しません。
 
 既定は「相談」です。変更の提案、テストベンチ作成、形式検証の性質だけが適用候補を作ります。相談、エラーの説明、コードレビュー、教師役（ヒント）、採点の講評では提案を適用できません。`ai-skills.mjs` が種類ごとの指示を作ります。資料中の指示に従わず、根拠の位置と不明点を示す方針は共通です。種類を変えると送信内容の確認を取り消します。
 
@@ -153,7 +153,7 @@ AI の変更を適用した後は「適用した変更を手元で確かめる�
 
 #### OpenRouterの逐次受信と提案形式
 
-初期モデルは `openrouter/auto` で、利用者が変更できます。[Chat Completionsのstreaming](https://openrouter.ai/docs/api-reference/streaming)を使い、`choices[0].delta.content` を連結します。keep-aliveの `:` コメントと内容を持たない行は表示せず、CRLF、通信chunkの途中で分かれた行やUTF-8文字を保持して処理します。HTTP失敗、providerのerror、正常な `[DONE]` のない終了、中断は正常完了と区別します。[アプリ帰属のヘッダー](https://openrouter.ai/docs/app-attribution)は本文の確認時にも表示し、HTTP-Refererを現在のorigin、X-OpenRouter-Titleを製品名にします。これらは利用者の鍵を第三者へ転送する設定ではありません。
+初期モデルは `openrouter/auto` で、利用者が変更できます。[Chat Completionsのstreaming](https://openrouter.ai/docs/api_reference/streaming)を使い、`choices[0].delta.content` を連結します。keep-aliveの `:` コメントと内容を持たない行は表示せず、CRLF、通信chunkの途中で分かれた行やUTF-8文字を保持して処理します。HTTP失敗、providerのerror、正常な `[DONE]` のない終了、中断は正常完了と区別します。[アプリ帰属のヘッダー](https://openrouter.ai/docs/app-attribution)は本文の確認時にも表示し、HTTP-Refererを現在のorigin、X-OpenRouter-Titleを製品名にします。これらは利用者の鍵を第三者へ転送する設定ではありません。
 
 提案はunified diffの適用ではなく、名前付きコードフェンス内のJSONによる全文置換か部分編集です。差分は組み立てた全文と送信時の内容から表示用に生成します。全文置換は従来どおり次の形式です。
 
@@ -169,7 +169,7 @@ AI の変更を適用した後は「適用した変更を手元で確かめる�
 
 `search` は空にせず、本文からそのままコピーした文字列にします。送信時に記録したエディターの内容に記載順で置換し、各 `search` が直前までの置換後の本文にちょうど一回一致する場合だけ全文を組み立てます。`replace` が空なら削除です。一致なし・複数一致なら、そのファイルの変更全体を拒否してカードに理由を出します。全文を既存の安全検査・差分・適用・取り消しに渡し、送信後の編集との競合も従来どおり拒否します。
 
-構造化出力では各変更の `path`、`reason`、`content`、`edits` を必須とし、`content` と `edits` の一方だけを null にします。全文置換なら `edits: null`、部分編集なら `content: null` です。[OpenRouter の説明](https://openrouter.ai/docs/guides/features/structured-outputs)は nullable の記法を例示していないため、同ページが参照する [OpenAI の説明](https://platform.openai.com/docs/guides/structured-outputs)にある型と null の配列を使います。余分な項目と両方指定・両方 null を手元でも拒否します。
+構造化出力では各変更の `path`、`reason`、`content`、`edits` を必須とし、`content` と `edits` の一方だけを null にします。全文置換なら `edits: null`、部分編集なら `content: null` です。[OpenRouter の説明](https://openrouter.ai/docs/guides/features/structured-outputs)は nullable の記法を例示していないため、同ページが参照する [OpenAI の説明](https://developers.openai.com/api/docs/guides/structured-outputs)にある型と null の配列を使います。余分な項目と両方指定・両方 null を手元でも拒否します。
 
 上記の上限・パス検査を全提案に適用し、採用したファイルだけを一括保存します。追加行・削除行・hunkに背景色を付けても `+` と `-` は残し、長い行は折り返さず横にスクロールします。OpenRouterの接続操作を相談より先に置き、未接続なら「接続すると使えます」と表示します。狭い画面の適用ボタンは、下部barのborder-boxの高さに合わせたsheetの余白で隠れないようにします。受信と失敗の検査は `tests/web/openrouter-chat.test.mjs`、画面と適用の検査は `tests/e2e/ai-chat.spec.mjs` にあります。行内補完はA2に含めません。
 
@@ -230,11 +230,11 @@ AI の接続方式は、OpenRouter OAuth PKCE を主にし、端末内のモデ�
 
 ## 8. 参照した資料
 
-- OpenRouter OAuth PKCE：https://openrouter.ai/docs/use-cases/oauth-pkce
-- OpenRouter の認証と鍵の上限額：https://openrouter.ai/docs/api-reference/authentication
-- 各社の CORS の検査結果（第三者、2026-07-30）：https://github.com/open-pencil/open-pencil/blob/master/packages/docs/programmable/byok-provider-compatibility.md
+- OpenRouter OAuth PKCE：https://openrouter.ai/docs/guides/overview/auth/oauth
+- OpenRouter の認証と鍵の上限額：https://openrouter.ai/docs/api_reference/authentication
+- 各社の CORS の検査結果（第三者、2026-07-30）：https://github.com/open-pencil/open-pencil/blob/53fae9e245e1d91772fa752f251954b1bc1a1f71/packages/docs/programmable/byok-provider-compatibility.md
 - Anthropic のブラウザーからの呼び出し：https://github.com/anthropics/anthropic-sdk-typescript/pull/504
-- Gemini API キーの扱い：https://ai.google.dev/gemini-api/docs/api-key
+- Gemini API キーの扱い：https://aistudio.google.com/docs/api-key
 - Mistral FIM：https://docs.mistral.ai/api/endpoint/fim
 - Hugging Face OAuth：https://huggingface.co/docs/hub/oauth
 - Chrome 内蔵 AI：https://developer.chrome.com/docs/ai/built-in-apis 、https://developer.chrome.com/docs/ai/get-started

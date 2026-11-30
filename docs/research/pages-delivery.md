@@ -62,7 +62,7 @@ pages用rulesetはPR経由の更新と少なくとも1人の人間による承�
 - マージ方式はsquashだけにし、Actionsの既定権限はread-onlyにします。公開準備だけに `contents: write` と `pull-requests: write` を明示し、PR作成の許可を有効にします。
 - Releaseの `v*` tag作成をrulesetで制限するなら、作成用の規則に限ってGitHub Actionsのbypassを検討します。tag更新・削除の禁止は別に保ち、mainやpagesの保護にはbypassを与えません。
 
-`GITHUB_TOKEN` によるpushやPR作成は、通常は別のActions workflowを起動しません（[GitHubの説明](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow)）。承認PRに通常のPR検査が付かないことを、成果物の検査を省いてよい理由にはしません。元main runの全build成功とartifact検証を公開準備側で要求します。
+`GITHUB_TOKEN` によるpushやPR作成は、通常は別のActions workflowを起動しません（[GitHubの説明](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)）。承認PRに通常のPR検査が付かないことを、成果物の検査を省いてよい理由にはしません。元main runの全build成功とartifact検証を公開準備側で要求します。
 
 通常の開発PRに現れるCloudflare Pages checkは、所有者が管理するGit連携の設定です。main向けCIの推奨必須項目には含めません。previewを配信する承認PRで必要なcheckと、通常の開発PRのcheckは区別します。
 
