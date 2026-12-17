@@ -20,7 +20,7 @@
     "codemirror": "6.0.2",
     "diff": "9.0.0",
     "esbuild": "0.28.2",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "pyodide": "314.0.8"
   }
 }
