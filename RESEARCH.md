@@ -29,7 +29,7 @@ vendor submodule の commit は次のとおりです。pin checker がこの表�
 | libusb | v1.0.30 | `87a55632db62c9bdc58cd31d3ccfa673f1bb017f` | `https://github.com/libusb/libusb.git` |
 | libftdi | 1.6rc1 | `92d657bcb543a9622947d984d4a8e725fb680e8c` | `git://developer.intra2net.com/libftdi` |
 | zlib | v1.4 | `99623ef7097352da7993ba614161fd6a311e046e` | `https://github.com/madler/zlib.git` |
-| zstd | v1.5.7 | `f8745da6ff1ad1e7bab384bd1f9d742439278e99` | `https://github.com/facebook/zstd.git` |
+| zstd | v1.6.0 | `916e8e70b33317d469a41ee837e47317807815c8` | `https://github.com/facebook/zstd.git` |
 | xz-embedded | v2024-12-30 | `ae63ae3a36ed01724674e8f3d750dc47bf125410` | `https://github.com/tukaani-project/xz-embedded.git` |
 | emsdk | 7.0.1 | `a7c808831a666cc903fedb906c171a718cd97341` | `https://github.com/emscripten-core/emsdk.git` |
 | yomiyasu | 3.6.1 | `c39bffbcac7461f8d93c4f7c0c379d691ad947bc` | `https://github.com/nanaism/yomiyasu.git` |
@@ -60,10 +60,10 @@ Surfer WASM build tools:
 
 | Tool | Version | SHA-256 | URL |
 |---|---|---|---|
-| rust | 1.100.0 | - | `https://static.rust-lang.org/dist/channel-rust-stable.toml` |
-| trunk | 0.22.2 | `26fca8a9952e46cd7d8b8b9a2e2c1786c090fc14b8e10b6678ab4d0f9f1a385f` | `https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-unknown-linux-gnu.tar.gz` |
+| rust | 1.101.0 | - | `https://static.rust-lang.org/dist/channel-rust-stable.toml` |
+| trunk | 0.22.3 | `755255661b7742c87dcf7f966d71c5b0b36cc45ab937305f3a5d297c46f5e797` | `https://github.com/trunk-rs/trunk/releases/download/v0.22.3/trunk-x86_64-unknown-linux-gnu.tar.gz` |
 | wasm-bindgen-cli | 0.2.118 | `00b519c9fc2d6e087265da1a00f29160bfcc6a823993482bc2e691910287427b` | `https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.118/wasm-bindgen-0.2.118-x86_64-unknown-linux-musl.tar.gz` |
-| binaryen | version_133 | `2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489` | `https://github.com/WebAssembly/binaryen/releases/download/version_133/binaryen-version_133-x86_64-linux.tar.gz` |
+| binaryen | version_134.a | `1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd` | `https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz` |
 
 Surfer の版と日付は午後のFPGA の HEAD ではなく、Surfer の pin とその commit 日時から作ります。
 コピーした source が親の Git を参照していた問題と再現ビルドの条件は
@@ -175,7 +175,7 @@ Emscripten 7のlibusb用patchとcxxoptsのinclude指定、その理由と照合�
 
 ## 7. 分割した調査
 
-[Issue #21の依存更新の確認](docs/research/issue21-dependency-update.md)に、正式版とbranchの候補、誤検出、互換性、ライセンス、単独更新を見送る理由を記しました。
+[Issue #21の依存更新の確認](docs/research/issue21-dependency-update.md)に、正式版とbranchの候補、誤検出、互換性、ライセンス、据え置く理由を記しました。
 
 再現ビルドと回帰は[S17](docs/experiments/S17-issue21-dependencies.md)、2026-11分は[S18](docs/experiments/S18-deps-update-2026-11.md)、[12月](docs/research/deps-2026-12.md)に記録します。実機は本リポジトリでは試していません。
 

@@ -35,7 +35,7 @@ Bitwuzlaの隔離したMeson診断は、上流wrapで固定したCaDiCaL（MIT�
 | libusb | v1.0.30 / `87a55632db62c9bdc58cd31d3ccfa673f1bb017f` | LGPL-2.1-or-later | WASM に静的リンク | `licenses/libusb-COPYING` |
 | libftdi | 1.6rc1 / `92d657bcb543a9622947d984d4a8e725fb680e8c` | LGPL-2.1（ライブラリ部分） | WASM に静的リンク | `licenses/libftdi-COPYING.LIB` |
 | zlib | v1.4 / `99623ef7097352da7993ba614161fd6a311e046e` | zlib | WASM に静的リンク | `licenses/zlib-LICENSE` |
-| zstd | v1.5.7 / `f8745da6ff1ad1e7bab384bd1f9d742439278e99` | BSD-3-Clause OR GPL-2.0（dual license、BSD を選択） | WASI decoder に静的リンク | `licenses/zstd-LICENSE` |
+| zstd | v1.6.0 / `916e8e70b33317d469a41ee837e47317807815c8` | BSD-3-Clause OR GPL-2.0（dual license、BSD を選択） | WASI decoder に静的リンク | `licenses/zstd-LICENSE` |
 | xz-embedded | v2024-12-30 / `ae63ae3a36ed01724674e8f3d750dc47bf125410` | 0BSD | WASI decoder に静的リンク | `licenses/xz-embedded-COPYING` |
 | Yosys | v0.71 / `b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1` | ISC | WASI WASM に静的リンク | `licenses/yosys-COPYING` |
 | ABC | `49fcbf728ce9a39ee8e097a2c5c4c73afab2566c` | Regents of the University of California の許諾条件 | Yosys WASM に静的リンク | `licenses/abc-copyright.txt` |
