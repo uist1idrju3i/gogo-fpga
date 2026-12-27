@@ -105,6 +105,7 @@ if [[ "$(wasm-bindgen --version)" != "wasm-bindgen $bindgen_version" ]]; then
   exit 1
 fi
 binaryen_number="${binaryen_version#version_}"
+binaryen_number="${binaryen_number%%.*}"
 wasm_opt_version="$(wasm-opt --version)"
 if ! grep -Eq "version $binaryen_number([[:space:]]|$)" <<<"$wasm_opt_version"; then
   printf 'Unexpected wasm-opt version: %s\n' "$wasm_opt_version" >&2
