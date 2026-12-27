@@ -20,7 +20,8 @@ import { parseBuildSummary } from "./lib/build-summary.mjs";
 import { createSimRunner, vcdRootScopes } from "./lib/sim-runner.mjs";
 import { isLibraryPath } from "./lib/libraries.mjs";
 import { createLibrarySelector } from "./lib/library-selector.mjs";
-import { FORMAL_ENGINES, FORMAL_SOLVERS } from "./lib/formal-capabilities.mjs";
+import { FORMAL_ENGINES, FORMAL_SOLVERS, formalCapabilities } from "./lib/formal-capabilities.mjs";
+import { installAutosaveGuard } from "./lib/autosave-guard.mjs";
 import { createFormalAssetLoader, snapshotHash } from "./lib/formal-assets.mjs";
 import { createFormalRunner } from "./lib/formal-runner.mjs";
 import { createFormalReplaySimulator } from "./lib/formal-simulator.mjs";
@@ -201,6 +202,9 @@ export function initializeIde({
   let editor = null;
   let aiAnnotations = new Map();
   let saveTimer = null;
+  let saveFailed = false;
+  let distributedSolvers = null;
+  let distributedSolversQuery = null;
   let pendingSave = Promise.resolve();
   const projectWrites = new Set();
   let projectDeleting = false;
@@ -241,10 +245,10 @@ export function initializeIde({
       importProjectButton, projectZipInput, exportProjectButton,
       boardSelect, addFileButton, filePathSaveButton, vhdlStandardSelect,
     ]) control.disabled = busy;
+    onBuildStateChange(busy || buildRunning || simulationRunning);
     updateEditor();
     renderFileList();
     updateSynthesisControls();
-    onBuildStateChange(busy || buildRunning || simulationRunning);
     notifyAiContext();
   }
 
@@ -491,14 +495,29 @@ export function initializeIde({
     renderSimulationSettings();
   }
 
+  function loadDistributedSolvers() {
+    distributedSolversQuery ??= formalAssetLoader.availableSolvers().then((ids) => {
+      distributedSolvers = ids;
+      updateFormalControls();
+    }, () => {
+      distributedSolversQuery = null;
+    });
+  }
+
   function syncFormalSolverOptions() {
+    if (formalEngine.value === "smtbmc") loadDistributedSolvers();
+    const capabilities = distributedSolvers && formalCapabilities({ availableSolvers: distributedSolvers });
     const previous = formalSolver.value;
     formalSolver.replaceChildren();
     for (const entry of FORMAL_SOLVERS) {
       const option = document.createElement("option");
       option.value = entry.id;
-      option.textContent = entry.status === "probe-verified" ? entry.label : `${entry.label}（未対応）`;
-      option.disabled = entry.status !== "probe-verified";
+      const supported = entry.status === "probe-verified";
+      const distributed = !capabilities || !capabilities.solvers.find(({ id }) => id === entry.id).disabled;
+      option.textContent = !supported
+        ? `${entry.label}（未対応）`
+        : distributed ? entry.label : `${entry.label}（このサイトでは未配信）`;
+      option.disabled = !supported || !distributed;
       formalSolver.append(option);
     }
     if (FORMAL_SOLVERS.some((entry) => entry.id === previous)) {
@@ -592,11 +611,14 @@ export function initializeIde({
     const depth = Number(formalDepth.value);
     const timeout = Number(formalTimeout.value);
     const top = formalTop.value.trim();
-    const solverReady = formalEngine.value !== "smtbmc" || Boolean(formalSolver.value);
+    const solverOption = formalSolver.selectedOptions[0];
+    const solverReady = formalEngine.value !== "smtbmc" || Boolean(solverOption && !solverOption.disabled);
     formalButton.textContent = formalRunning ? "停止" : "形式検証";
     formalReason.textContent = !hasHdl
       ? "形式検証には Verilog または VHDL のプロジェクトを開いてください。"
-      : "";
+      : !solverReady && solverOption
+        ? `${solverOption.textContent} は使えません。別の SMT ソルバーを選んでください。`
+        : "";
     formalButton.disabled = libraryBusy || (formalRunning
       ? false
       : !hasHdl || buildRunning || simulationRunning || !solverReady ||
@@ -1243,9 +1265,11 @@ export function initializeIde({
       write = store.save(project, fileContents);
       projectWrites.add(write);
       await write;
+      saveFailed = false;
       setProjectStatus("保存しました。");
       return true;
     } catch (error) {
+      saveFailed = true;
       setProjectStatus("プロジェクトを保存できません。");
       appendProjectLog(`プロジェクト保存エラー: ${error.message}`);
       return false;
@@ -1627,6 +1651,11 @@ export function initializeIde({
     renderFsSource(true);
     void refreshProjectSwitcher();
     boardSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    // The loaded project is already stored, so the save queued by that event is not an unsaved edit.
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    saveFailed = false;
+    document.dispatchEvent(new Event("toolchain:ai-busy-change"));
     setProjectStatus(project ? "保存しました。" : "プロジェクトがありません。新しいプロジェクトを作成してください。");
     void librarySelector.refresh();
     notifyAiContext();
@@ -1918,6 +1947,14 @@ export function initializeIde({
       scheduleSave(false);
     }
     updateSimulationControls();
+  });
+  installAutosaveGuard({
+    window,
+    document,
+    isUnsaved: () => saveTimer !== null || projectSaveCount > 0 || saveFailed,
+    flush: () => {
+      if (saveTimer !== null) void flushPendingSave();
+    },
   });
   window.addEventListener("pagehide", () => {
     simRunner.dispose();

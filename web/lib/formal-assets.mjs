@@ -100,6 +100,11 @@ export function createFormalAssetLoader({
     return asset;
   }
 
+  async function availableSolvers({ signal } = {}) {
+    const manifest = await solverAssets.loadManifest({ signal });
+    return FORMAL_SOLVERS.filter(({ id }) => manifest.has(`${id}.wasm`)).map(({ id }) => id);
+  }
+
   async function loadYosys(signal) {
     if (cachedYosys) return cachedYosys;
     const manifest = await synth.loadManifest({ signal });
@@ -193,6 +198,7 @@ export function createFormalAssetLoader({
     }, options);
   }
   return Object.freeze({
+    availableSolvers,
     loadYosys: (options) => loadWithin((signal) => optional(loadYosys, signal), options),
     loadPython: (options) => loadWithin((signal) => optional(loadPythonBundle, signal), options),
     loadAll: (options) => loadAssets(true, options),

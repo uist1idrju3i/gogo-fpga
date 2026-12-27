@@ -22,6 +22,8 @@ import zipfile
 SHA = re.compile(r"[0-9a-f]{40}")
 MANAGED_BRANCH = re.compile(r"pages-update/[0-9a-f]{40}")
 BUILD_INFO = "publication-info.json"
+# 静的配信で公開しない、ローカル配信用のファイル。
+LOCAL_ONLY = frozenset({"serve.py"})
 REQUIRED_JOBS = {"Build", "Playwright E2E", "Simulation shard coverage",
                  "Pyodide gowin_pack (cpu)", "Pyodide gowin_pack (hdl)"}
 BRANCH_README = """# 午後のFPGAの配信用生成物
@@ -81,6 +83,8 @@ def snapshot(repo, source, build_info=None):
         entries = []
         for path in sorted(directory.iterdir()):
             if directory == source and path.name == BUILD_INFO and build_info is not None:
+                continue
+            if directory == source and path.name in LOCAL_ONLY:
                 continue
             if path.is_dir():
                 entries.append(f"040000 tree {subtree(path)}\t{path.name}\0")
