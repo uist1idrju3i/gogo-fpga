@@ -18,7 +18,7 @@ fi
 root=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
-for tool in cmake git python3 sha256sum; do
+for tool in cmake git patch python3 sha256sum; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     printf 'Required command not found: %s\n' "$tool" >&2
     exit 1
@@ -139,16 +139,9 @@ EOF
   if [ -n "${WASI_EXTRA_LDFLAGS:-}" ]; then
     linker_flags="$linker_flags $WASI_EXTRA_LDFLAGS"
   fi
-  run_cmake() {
-    if [ -n "${WASI_OPT_FLAGS:-}" ]; then
-      cmake "$@" \
-        -DCMAKE_PROJECT_INCLUDE="$root/scripts/s5-wasi-opt-flags.cmake" \
-        -DWASI_OPT_FLAGS="$WASI_OPT_FLAGS"
-    else
-      cmake "$@"
-    fi
-  }
-  run_cmake -S vendor/yosys -B "$build_dir" \
+  cmake -S vendor/yosys -B "$build_dir" \
+    -DCMAKE_PROJECT_INCLUDE="$root/scripts/yosys-patches.cmake" \
+    -DWASI_OPT_FLAGS="$WASI_OPT_FLAGS" \
     -DCMAKE_TOOLCHAIN_FILE="$toolchain_file" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_C_FLAGS="$c_flags" \
@@ -167,6 +160,7 @@ else
   build_dir=build/native
   prefix_flags="-ffile-prefix-map=$root=/src -ffile-prefix-map=$root/$build_dir=/build"
   cmake -S vendor/yosys -B "$build_dir" \
+    -DCMAKE_PROJECT_INCLUDE="$root/scripts/yosys-patches.cmake" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_C_FLAGS="$prefix_flags" \
     -DCMAKE_CXX_FLAGS="$prefix_flags" \

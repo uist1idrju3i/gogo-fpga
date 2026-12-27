@@ -426,6 +426,9 @@ source_required_files=(
   "$source_root/patches/ghdl/formal-verilog-driver.patch"
   "$source_root/patches/iverilog/static-wasi.patch"
   "$source_root/patches/surfer/remove-service-worker.patch"
+  "$source_root/patches/yosys/consteval-missing-y-port.patch"
+  "$source_root/scripts/yosys-patches.cmake"
+  "$source_root/patches/ghdl/filesystem-time.patch"
   "$source_root/patches/ghdl/grt-stdio.patch"
   "$source_root/patches/ghdl/vhdl-only-synthesis.patch"
 )

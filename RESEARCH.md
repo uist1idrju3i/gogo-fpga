@@ -33,9 +33,9 @@ vendor submodule の commit は次のとおりです。pin checker がこの表�
 | xz-embedded | v2024-12-30 | `ae63ae3a36ed01724674e8f3d750dc47bf125410` | `https://github.com/tukaani-project/xz-embedded.git` |
 | emsdk | 7.0.5 | `5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd` | `https://github.com/emscripten-core/emsdk.git` |
 | yomiyasu | 3.6.1 | `c39bffbcac7461f8d93c4f7c0c379d691ad947bc` | `https://github.com/nanaism/yomiyasu.git` |
-| yosys | v0.71 | `b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1` | `https://github.com/YosysHQ/yosys.git` |
+| yosys | v0.72 | `fef57373cb4dd79fa27f5f4d1e8e0fcbf8502026` | `https://github.com/YosysHQ/yosys.git` |
 | nextpnr | nextpnr-0.11.1 | `62e659ed6748e9f60b2a4aa25dd4fe79a9605881` | `https://github.com/YosysHQ/nextpnr.git` |
-| ghdl | v6.0.0 | `e589c698c351369ac5bcfe7abe1f1152ac5d4727` | `https://github.com/ghdl/ghdl.git` |
+| ghdl | v6.1.0 | `4422d603f1deb10841a554525a5732323438b698` | `https://github.com/ghdl/ghdl.git` |
 | iverilog | v13_0 | `dfeee909ed9f20b4870dd93423156c0170c0e1ff` | `https://github.com/steveicarus/iverilog.git` |
 | surfer | v0.7.0 | `bd749b1f786c1c62cd67893ca71346cbe6983915` | `https://gitlab.com/surfer-project/surfer.git` |
 | sby | snapshot | `b21f778333efc1e7c33fe22b56d43f87e4f759d4` | `https://github.com/YosysHQ/sby.git` |
@@ -49,7 +49,7 @@ WASI SDK の固定値は pin checker とビルドスクリプトが読む次の�
 
 | 依存 | 版 | SHA-256 | 取得元 |
 |---|---|---|---|
-| wasi-sdk | 34.0 | `b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4` | `https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz` |
+| wasi-sdk | 35.0 | `92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72` | `https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-x86_64-linux.tar.gz` |
 | boost | 1.92.0 | `ea7b982002cc9dfbe59b0b217b206f470dc75f3de0bb2973d844118934d82411` | `https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-b2-nodocs.tar.xz` |
 | eigen | 5.0.1 | `e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec` | `https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz` |
 | adawebpack | 24.0.0 | `8edaae8b9987a20aec430d750f30033f12f953ce2b6437afb87fbf8cc1063796` | `https://github.com/godunko/adawebpack/releases/download/24.0.0/adawebpack-24.0.0.tar.gz` |

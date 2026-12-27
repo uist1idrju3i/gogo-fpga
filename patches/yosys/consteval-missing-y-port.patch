@@ -1,0 +1,15 @@
+# Backport of YosysHQ/yosys 9b6d6913c94aff0fd4e6b031e377377ddb2576a7 (ISC).
+# Yosys 0.72 asserts in ConstEval on cells without a Y port (fsm_extract on PicoRV32).
+diff --git a/kernel/consteval.h b/kernel/consteval.h
+--- a/kernel/consteval.h
++++ b/kernel/consteval.h
+@@ -133,7 +133,8 @@ struct ConstEval
+ 
+ 		RTLIL::SigSpec sig_a, sig_b, sig_s, sig_y;
+ 
+-		log_assert(cell->hasPort(ID::Y));
++		if (!cell->hasPort(ID::Y))
++			return false;
+ 		sig_y = values_map(assign_map(cell->getPort(ID::Y)));
+ 		if (sig_y.is_fully_const())
+ 			return true;
