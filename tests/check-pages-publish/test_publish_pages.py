@@ -127,6 +127,13 @@ class PublishPagesTests(unittest.TestCase):
         self.assertEqual(PAGES.git(self.repo, "ls-tree", "--name-only", changed["commit"],
                                   "public_html/ignored.bin"), "")
 
+    def test_local_server_script_is_not_published(self):
+        (self.source / "serve.py").write_text("local server", encoding="utf-8")
+        result = PAGES.prepare(self.repo, self.source, SHA, RUN_URL, COMMIT_DATE)
+        names = PAGES.git(self.repo, "ls-tree", "-r", "--name-only", result["commit"]).splitlines()
+        self.assertIn("public_html/index.html", names)
+        self.assertNotIn("public_html/serve.py", names)
+
     def test_main_placeholder_does_not_replace_verified_artifact(self):
         PAGES.init_repo(self.repo)
         placeholder = self.root / "main-placeholder"

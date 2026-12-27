@@ -266,3 +266,54 @@ test("injected diagnostics show an editor marker and a Japanese problem row", as
   await expect(page.locator("#problem-list")).toContainText("エラー: 構文エラー");
   await expect(page.locator(".cm-lintRange-error")).toBeVisible();
 });
+
+test("leaving just after an edit asks first, and staying saves it", async ({ page }) => {
+  await openIde(page);
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.insertText("// saved before leaving");
+  const asked = page.waitForEvent("dialog");
+  await page.close({ runBeforeUnload: true });
+  const dialog = await asked;
+  expect(dialog.type()).toBe("beforeunload");
+  await dialog.dismiss();
+  await expect(page.locator("#project-status")).toHaveText("保存しました。");
+  await page.reload();
+  await expect(page.locator(".cm-content")).toContainText("// saved before leaving");
+});
+
+test("leaving right after loading does not ask for confirmation", async ({ page }) => {
+  await openIde(page);
+  await page.locator(".cm-content").click();
+  await page.reload();
+  await expect(page.locator("#project-status")).toHaveText("保存しました。");
+  let dialogs = 0;
+  page.on("dialog", async (dialog) => {
+    dialogs++;
+    await dialog.accept();
+  });
+  await page.locator(".cm-content").click();
+  await page.reload();
+  await expect(page.locator("#project-status")).toHaveText("保存しました。");
+  expect(dialogs).toBe(0);
+});
+
+test("simulation stays available after exporting a ZIP", async ({ page }) => {
+  await openIde(page);
+  await page.locator("#right-tab-verify").click();
+  await expect(page.locator("#simulation-button")).toBeEnabled();
+  const download = page.waitForEvent("download");
+  await page.locator("#export-project-button").click();
+  await download;
+  await expect(page.locator("#export-project-button")).toBeEnabled();
+  await expect(page.locator("#simulation-button")).toBeEnabled();
+});
+
+test("SMT solvers that are not distributed cannot be selected", async ({ page }) => {
+  await openIde(page);
+  await page.locator("#right-tab-verify").click();
+  await page.locator("#formal-engine").selectOption("smtbmc");
+  await expect(page.locator('#formal-solver option[value="z3"]')).toHaveText("Z3（このサイトでは未配信）");
+  await expect(page.locator('#formal-solver option[value="z3"]')).toBeDisabled();
+  await expect(page.locator('#formal-solver option[value="yices2"]')).toBeEnabled();
+});

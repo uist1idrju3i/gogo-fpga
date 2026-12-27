@@ -364,3 +364,11 @@ test("cancelled solver acquisition cannot populate the cache after a successful 
   await new Promise(resolve => setImmediate(resolve));
   assert.equal((await loader.loadForEngine("smtbmc", { solver: "yices2" })).solvers, success.solvers);
 });
+
+test("only solvers listed in the distributed manifest are reported as available", async () => {
+  const loader = createFormalAssetLoader({
+    synthLoader: {},
+    solverLoader: { loadManifest: async () => new Map([["yices2.wasm", {}], ["yices2-build.json", {}]]) },
+  });
+  assert.deepEqual(await loader.availableSolvers(), ["yices2"]);
+});
