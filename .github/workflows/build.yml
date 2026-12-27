@@ -135,6 +135,9 @@ jobs:
           git -C vendor/yosys submodule update --init --depth 1 -- \
             abc libs/cxxopts libs/fmt libs/tomlplusplus libs/boost_regex libs/symfpu
 
+      - name: 固定版の zstd CLI をビルド
+        run: scripts/build-zstd-cli.sh >> "$GITHUB_PATH"
+
       - name: Autotools をインストール
         run: |
           sudo apt-get update
@@ -2489,6 +2492,9 @@ jobs:
           git -C vendor/yosys submodule update --init --depth 1 -- \
             abc libs/cxxopts libs/fmt libs/tomlplusplus libs/boost_regex libs/symfpu
           git -C third_party/vexriscv submodule update --init --depth 1 -- pythondata_cpu_vexriscv/verilog/ext/VexRiscv
+
+      - name: 固定版の zstd CLI をビルド
+        run: scripts/build-zstd-cli.sh >> "$GITHUB_PATH"
 
       - name: Node.js を設定
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
