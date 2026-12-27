@@ -31,7 +31,7 @@ vendor submodule の commit は次のとおりです。pin checker がこの表�
 | zlib | v1.4 | `99623ef7097352da7993ba614161fd6a311e046e` | `https://github.com/madler/zlib.git` |
 | zstd | v1.6.0 | `916e8e70b33317d469a41ee837e47317807815c8` | `https://github.com/facebook/zstd.git` |
 | xz-embedded | v2024-12-30 | `ae63ae3a36ed01724674e8f3d750dc47bf125410` | `https://github.com/tukaani-project/xz-embedded.git` |
-| emsdk | 7.0.1 | `a7c808831a666cc903fedb906c171a718cd97341` | `https://github.com/emscripten-core/emsdk.git` |
+| emsdk | 7.0.5 | `5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd` | `https://github.com/emscripten-core/emsdk.git` |
 | yomiyasu | 3.6.1 | `c39bffbcac7461f8d93c4f7c0c379d691ad947bc` | `https://github.com/nanaism/yomiyasu.git` |
 | yosys | v0.72 | `fef57373cb4dd79fa27f5f4d1e8e0fcbf8502026` | `https://github.com/YosysHQ/yosys.git` |
 | nextpnr | nextpnr-0.11.1 | `62e659ed6748e9f60b2a4aa25dd4fe79a9605881` | `https://github.com/YosysHQ/nextpnr.git` |
