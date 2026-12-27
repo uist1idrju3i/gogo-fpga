@@ -40,9 +40,9 @@ vendor submodule の commit は次のとおりです。pin checker がこの表�
 | surfer | v0.7.0 | `bd749b1f786c1c62cd67893ca71346cbe6983915` | `https://gitlab.com/surfer-project/surfer.git` |
 | sby | snapshot | `b21f778333efc1e7c33fe22b56d43f87e4f759d4` | `https://github.com/YosysHQ/sby.git` |
 | yices2 | yices-2.8.0 | `1fbee54ad4620893f40836a50d74f91d4bf58bb4` | `https://github.com/SRI-CSL/yices2.git` |
-| z3 | z3-5.4.1 | `145c0c51570a357cc558ce898ce77573ba9d4fbf` | `https://github.com/Z3Prover/z3.git` |
+| z3 | z3-5.5.0 | `a73b5d76aeb833b3e5a7cc4be0d5d4a300994b6c` | `https://github.com/Z3Prover/z3.git` |
 | boolector | 3.2.4 | `393cdfba3735d334bb4e6525500b8a0280dd41e6` | `https://github.com/Boolector/boolector.git` |
-| bitwuzla | 0.11.0 | `381547632149ad52998f8ef202823d67fa694895` | `https://github.com/bitwuzla/bitwuzla.git` |
+| bitwuzla | 0.11.1 | `b57d38998d48332fb146dbe4c3f868a1e5a538cd` | `https://github.com/bitwuzla/bitwuzla.git` |
 | click | 8.5.1 | `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` | `https://github.com/pallets/click.git` |
 
 WASI SDK の固定値は pin checker とビルドスクリプトが読む次の表を正とします。
@@ -50,7 +50,7 @@ WASI SDK の固定値は pin checker とビルドスクリプトが読む次の�
 | 依存 | 版 | SHA-256 | 取得元 |
 |---|---|---|---|
 | wasi-sdk | 34.0 | `b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4` | `https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz` |
-| boost | 1.92.0 | `ea7b982002cc9dfbe59b0b217b206f470dc75f3de0bb2973d844118934d82411` | `https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-b2-nodocs.tar.xz` |
+| boost | 1.93.0 | `1baff5ff15cf3a36b09711761b2487bab4ad8a32b752419e60ea0c99ee04320f` | `https://github.com/boostorg/boost/releases/download/boost-1.93.0/boost-1.93.0-b2-nodocs.tar.xz` |
 | eigen | 5.0.1 | `e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec` | `https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz` |
 | adawebpack | 24.0.0 | `8edaae8b9987a20aec430d750f30033f12f953ce2b6437afb87fbf8cc1063796` | `https://github.com/godunko/adawebpack/releases/download/24.0.0/adawebpack-24.0.0.tar.gz` |
 | gmp | 6.3.0 | `a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898` | `https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz` |
