@@ -17,4 +17,4 @@ zizmor==1.33.1 \
     --hash=sha256:e31d5e0950fbbabd7b499a63950f10565c30c50ca8a1937a1121f547e2ce3c94 \
     --hash=sha256:eaaeb5c4c4947fe4a29d69e90f45cd31bd68a7cb99f3171e4d32199761cb8aba \
     --hash=sha256:f4458e4d845075a2238aee01874d1fbab4e4ba3983d844415dcb4f7bcd61ee08
-    # via -r .github/zizmor-requirements.in
+    # via -r zizmor-requirements.in
