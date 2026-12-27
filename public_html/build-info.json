@@ -1,23 +1,23 @@
 {
   "artifacts": {
-    "openFPGALoader.mjs": "24ab174e13807073140d6d0de66d3b9e8259f91ad2010311cae1a7741928627a",
-    "openFPGALoader.wasm": "90a20bce971dae5340caa97edf43a875369ddb912c54a44bc2391112aca7685c"
+    "openFPGALoader.mjs": "f59a10b1a48849603e57ba9b5b3b7c66834f7ede3c20737d5a9257e2d51c202a",
+    "openFPGALoader.wasm": "18fb5e18fc56924af6840297f748dd1977172ddf531a3faeae3ca954e6c235c4"
   },
   "async_mode": "jspi",
   "build_script_sha256": "a644a76e6bcc08e6f25f036987276503875750ae0958cbe503b3e3f2dac76334",
-  "emcc_version": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.1 (ac0578743420bcbe9a4f77d0b6599c25f8d43702)",
+  "emcc_version": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.5 (8a4769663e53a3b44b1da03809cb079b45e032a4)",
   "libusb_patch_sha256": "3aef49eecfe151472f33f6771dc86c89ec731bec18fc8b4f36183a6d5218cb10",
   "submodule_shas": {
-    "vendor/emsdk": "a7c808831a666cc903fedb906c171a718cd97341",
+    "vendor/emsdk": "5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd",
     "vendor/iverilog": "dfeee909ed9f20b4870dd93423156c0170c0e1ff",
     "vendor/libftdi": "92d657bcb543a9622947d984d4a8e725fb680e8c",
     "vendor/libusb": "87a55632db62c9bdc58cd31d3ccfa673f1bb017f",
     "vendor/openFPGALoader": "befbab4f646207dbaf1daf8b144dd980ad283dd5",
     "vendor/surfer": "bd749b1f786c1c62cd67893ca71346cbe6983915",
-    "vendor/yomiyasu": "c49d5f1bee91258e33e1febc3569c6c87be7669e",
+    "vendor/yomiyasu": "c39bffbcac7461f8d93c4f7c0c379d691ad947bc",
     "vendor/yosys": "b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1",
     "vendor/zlib": "99623ef7097352da7993ba614161fd6a311e046e"
   },
   "variant": "C",
-  "zstd_version": "1.5.7"
+  "zstd_version": "1.6.0"
 }

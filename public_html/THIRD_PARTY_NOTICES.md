@@ -30,12 +30,12 @@ Bitwuzlaの隔離したMeson診断は、上流wrapで固定したCaDiCaL（MIT�
 
 | 部品 | 固定版 / commit | ライセンス | WASM への静的リンク / 開発用 | web zip 内のライセンスファイル |
 |---|---|---|---|---|
-| jsdiff（npm `diff`） | 9.0.0 | BSD-3-Clause、Kevin Decker | AI の変更提案の unified diff をブラウザーで生成 | `licenses/jsdiff-LICENSE` |
+| jsdiff（npm `diff`） | 10.0.1 | BSD-3-Clause、Kevin Decker | AI の変更提案の unified diff をブラウザーで生成 | `licenses/jsdiff-LICENSE` |
 | openFPGALoader | v1.2.0 / `befbab4f646207dbaf1daf8b144dd980ad283dd5` | Apache-2.0 | WASM に静的リンク | `licenses/openFPGALoader-LICENSE` |
 | libusb | v1.0.30 / `87a55632db62c9bdc58cd31d3ccfa673f1bb017f` | LGPL-2.1-or-later | WASM に静的リンク | `licenses/libusb-COPYING` |
 | libftdi | 1.6rc1 / `92d657bcb543a9622947d984d4a8e725fb680e8c` | LGPL-2.1（ライブラリ部分） | WASM に静的リンク | `licenses/libftdi-COPYING.LIB` |
 | zlib | v1.4 / `99623ef7097352da7993ba614161fd6a311e046e` | zlib | WASM に静的リンク | `licenses/zlib-LICENSE` |
-| zstd | v1.5.7 / `f8745da6ff1ad1e7bab384bd1f9d742439278e99` | BSD-3-Clause OR GPL-2.0（dual license、BSD を選択） | WASI decoder に静的リンク | `licenses/zstd-LICENSE` |
+| zstd | v1.6.0 / `916e8e70b33317d469a41ee837e47317807815c8` | BSD-3-Clause OR GPL-2.0（dual license、BSD を選択） | WASI decoder に静的リンク | `licenses/zstd-LICENSE` |
 | xz-embedded | v2024-12-30 / `ae63ae3a36ed01724674e8f3d750dc47bf125410` | 0BSD | WASI decoder に静的リンク | `licenses/xz-embedded-COPYING` |
 | Yosys | v0.71 / `b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1` | ISC | WASI WASM に静的リンク | `licenses/yosys-COPYING` |
 | ABC | `49fcbf728ce9a39ee8e097a2c5c4c73afab2566c` | Regents of the University of California の許諾条件 | Yosys WASM に静的リンク | `licenses/abc-copyright.txt` |
@@ -55,9 +55,9 @@ Bitwuzlaの隔離したMeson診断は、上流wrapで固定したCaDiCaL（MIT�
 | wasi-sdk | 34.0 / `b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4`。ライセンス原文の source commit: `5a0bf653a1a06e1c18867567c5937006d3394a69` | Apache-2.0 | ビルド用 SDK | `licenses/wasi-sdk-LICENSE` |
 | LLVM runtime | `895aa2c896ada719451be2e3673c83da8ddf1141` | Apache-2.0 with LLVM Exceptions | libc++、libc++abi、libunwind などを Yosys WASM に静的リンク | `licenses/wasi-sdk-llvm-LICENSE.TXT` |
 | wasi-libc | `2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13` | Apache-2.0 with LLVM Exceptions、Apache-2.0、MIT と同梱部品のライセンス | libc を Yosys と GHDL の WASM に静的リンク | `licenses/wasi-libc-LICENSE*` |
-| Emscripten のランタイムと libc | 7.0.1 / `9146b21a8350e85c9934cf570f7a6ceb7470623b` | MIT、University of Illinois/NCSA、LLVM の Apache-2.0 with LLVM Exceptions | ランタイムと libc の一部を WASM / mjs に含む。emcc はビルド用 | `licenses/emscripten-LICENSE`、`licenses/emscripten-musl-COPYRIGHT`、`licenses/emscripten-libcxx-LICENSE.TXT`、`licenses/emscripten-libcxxabi-LICENSE.TXT`、`licenses/emscripten-llvm-libc-LICENSE.TXT`、`licenses/emscripten-compiler-rt-LICENSE.TXT`、`licenses/emscripten-libunwind-LICENSE.TXT` |
-| CodeMirror 6（`codemirror` 6.0.2、`@codemirror/state` 6.7.6、`@codemirror/view` 6.43.15、`@codemirror/language` 6.13.1、`@codemirror/legacy-modes` 6.5.5、`@codemirror/lint` 6.9.8、`@codemirror/autocomplete` 6.20.4、`@codemirror/commands` 6.11.1） | npm 固定版 | MIT | `editor.bundle.mjs` に含む | npm パッケージに同梱 |
-| fflate | 0.8.3 | MIT | `project-zip.bundle.mjs` に含む | `licenses/fflate-LICENSE` |
+| Emscripten のランタイムと libc | 7.0.5 / `0c579737e35d4ae5609d3984dbda51ac113f7dff` | MIT、University of Illinois/NCSA、LLVM の Apache-2.0 with LLVM Exceptions | ランタイムと libc の一部を WASM / mjs に含む。emcc はビルド用 | `licenses/emscripten-LICENSE`、`licenses/emscripten-musl-COPYRIGHT`、`licenses/emscripten-libcxx-LICENSE.TXT`、`licenses/emscripten-libcxxabi-LICENSE.TXT`、`licenses/emscripten-llvm-libc-LICENSE.TXT`、`licenses/emscripten-compiler-rt-LICENSE.TXT`、`licenses/emscripten-libunwind-LICENSE.TXT` |
+| CodeMirror 6（`codemirror` 6.0.2、`@codemirror/state` 6.7.6、`@codemirror/view` 6.44.5、`@codemirror/language` 6.13.1、`@codemirror/legacy-modes` 6.5.5、`@codemirror/lint` 6.9.8、`@codemirror/autocomplete` 6.20.4、`@codemirror/commands` 6.11.2） | npm 固定版 | MIT | `editor.bundle.mjs` に含む | npm パッケージに同梱 |
+| fflate | 0.8.4 | MIT | `project-zip.bundle.mjs` に含む | `licenses/fflate-LICENSE` |
 | GHDL | v6.0.0 / `e589c698c351369ac5bcfe7abe1f1152ac5d4727` | GPL-2.0-or-later | GHDL WASM に静的リンク | `licenses/GHDL-COPYING.md` |
 | Icarus Verilog | v13_0 / `dfeee909ed9f20b4870dd93423156c0170c0e1ff` | GPL-2.0-or-later | `ivlpp`、`ivl`、`vvp` WASM に静的リンク | `licenses/iverilog-COPYING` |
 | Icarus Verilog `tgt-vvp` | v13_0 / `dfeee909ed9f20b4870dd93423156c0170c0e1ff` | LGPL-2.1 | `ivl` WASM に静的リンク | `licenses/iverilog-tgt-vvp-COPYING.lesser` |
