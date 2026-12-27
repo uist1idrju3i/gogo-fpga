@@ -87,6 +87,8 @@ GHDL 6.1.0 の `COPYING.md` は GPL-2.0-or-later の本文です。synth-explore
 
 AdaWebPack の 24.0.0 release archive にはライセンスファイルがありませんでした。BSD-3-Clause の本文は、同じ 24.0.0 upstream tag の `LICENSE.BSD3` から取得しました。
 
+Yosys の WASM と native 版には、upstream の commit `9b6d6913c`（ISC）を `patches/yosys/consteval-missing-y-port.patch` として適用します。
+
 Yosys と nextpnr の `COPYING` は ISC License の本文です。ABC の `copyright.txt` は University of California, Berkeley の許諾条件を記載したファイルです。Boost と Eigen のライセンス、Apycula と build dependencies のライセンス本文も `licenses/` と配布 zip に含めます。WASI SDK のアーカイブにはライセンス本文が含まれないため、wasi-sdk 35 の source commit と、その commit が参照する LLVM、wasi-libc の各 commit からライセンス文書を取得し、リポジトリーと配布 zip に収録する方針です。wasi-libc の原文には主要ライセンスだけでなく、musl、cloudlibc、musl-fts、wasi-headers の許諾文書も含まれています。
 
 ## HDL ライブラリーと CPU コア

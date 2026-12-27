@@ -41,4 +41,3 @@ native build で zlib が検出された場合だけ static `system.vpi` の lin
 GHDL 6.1.0 の `filesystem.adb` は `Ada.Environment_Variables` を使って `SOURCE_DATE_EPOCH` を読みます。AdaWebPack の runtime にはこの unit がなく、ブラウザーに環境変数もありません。`patches/ghdl/filesystem-time.patch` でこの時刻の上書きを取り除き、6.0.0 と同じく `Ada.Calendar.Clock`（ビルド時の固定値）を使います。
 
 `blackbox-verilog.patch` は文脈行のない 1 行の置き換えでした。6.1.0 では別の `return;` に適用され、すべての module が `(* blackbox *)` 付きで繰り返し出力されて、WASM の合成テストが失敗しました。文脈行のある形に作り直しました。`formal-verilog.patch` は、upstream に入った `with Name_Table;` の追加を外し、行番号を合わせました。
-
