@@ -43,9 +43,11 @@ GHDL 6.0.0 の VHDL 合成を WASM で実行し、Verilog を出力する。既�
 | `libxmlada-unicode8 (amd64)` | 25.0.0-4build2 | `badb5d896cc19507c01996c71e54ff0beb83a8f30472a2c2bf15071f816e56f5` |
 | `libxmlada-unicode8 (amd64v3)` | 25.0.0-4build2 | `4b23b9407f95600bfcaf2346b55f5d4ed1b7544f87b037e13245656e1e006556` |
 | `libxml2` for AdaWebPack | 2.9.14+dfsg-1.3ubuntu3.10 | `c5a065f85c1e6f605741e365e40cad71c3ceb0e85e2791400bd35b8896e12ad1` |
-| `libicu74` for AdaWebPack | 74.2-1ubuntu3.1 | `c9a70989678660eed9a1e904c74fa043da8bec8e2036856fc16e31ced79b04f8` |
+| `libicu74` for AdaWebPack | 74.2-1ubuntu3.3 | `8f7ffb2b03dbad52edd6244b80ea17a08c6ac72852a0755c799cfa0ad29548d0` |
 
 `libxml2` は Ubuntu archive の `https://archive.ubuntu.com/ubuntu/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb` から取得した。`libgnat-14` は host に導入済みだったため download を省略した。各 package の版・hash pin はこの表に記録し、build log / manifest には download した package の実値を記録した。
+
+現在のビルドは `libxml2` と `libicu74` を Launchpad の `https://launchpad.net/ubuntu/+archive/primary/+files/` から取得する。Ubuntu archive は置き換えられた版を削除し、固定していた `libicu74` 74.2-1ubuntu3.1 の取得が 404 になったためである。`libicu74` は 74.2-1ubuntu3.3 へ更新した。changelog にある 3.2 と 3.3 の変更は、どちらも `genrb` のセキュリティー修正である。下の実験結果は 3.1 で得たもので、3.3 では測り直していない。
 
 ## build と fixture の結果
 

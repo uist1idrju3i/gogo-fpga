@@ -68,7 +68,7 @@ readonly gcc_pin=ed10445fe222d3973ae13eda9bf211f315c5e3f9
 readonly adawebpack_version=24.0.0
 readonly adawebpack_sha256=8edaae8b9987a20aec430d750f30033f12f953ce2b6437afb87fbf8cc1063796
 readonly libxml2_sha256=c5a065f85c1e6f605741e365e40cad71c3ceb0e85e2791400bd35b8896e12ad1
-readonly libicu74_sha256=c9a70989678660eed9a1e904c74fa043da8bec8e2036856fc16e31ced79b04f8
+readonly libicu74_sha256=8f7ffb2b03dbad52edd6244b80ea17a08c6ac72852a0755c799cfa0ad29548d0
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 build_root=${GHDL_WASM_BUILD_ROOT:-"$root/build"}
@@ -282,15 +282,15 @@ download_and_extract_pinned() {
   printf 'pinned package: %s %s sha256=%s\n' "$version" "$expected_version" "$sha"
 }
 
-readonly libxml2_archive="$host_package_cache/libxml2-noble.deb"
-readonly libicu74_archive="$host_package_cache/libicu74-noble.deb"
+readonly libxml2_archive="$host_package_cache/libxml2-noble-2.9.14+dfsg-1.3ubuntu3.10.deb"
+readonly libicu74_archive="$host_package_cache/libicu74-noble-74.2-1ubuntu3.3.deb"
 download_and_extract_pinned \
-  'https://archive.ubuntu.com/ubuntu/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb' \
+  'https://launchpad.net/ubuntu/+archive/primary/+files/libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb' \
   "$libxml2_sha256" "$libxml2_archive" libxml2 '2.9.14+dfsg-1.3ubuntu3.10' \
   "$host_tools/adawebpack-libs"
 download_and_extract_pinned \
-  'https://archive.ubuntu.com/ubuntu/pool/main/i/icu/libicu74_74.2-1ubuntu3.1_amd64.deb' \
-  "$libicu74_sha256" "$libicu74_archive" libicu74 '74.2-1ubuntu3.1' \
+  'https://launchpad.net/ubuntu/+archive/primary/+files/libicu74_74.2-1ubuntu3.3_amd64.deb' \
+  "$libicu74_sha256" "$libicu74_archive" libicu74 '74.2-1ubuntu3.3' \
   "$host_tools/adawebpack-libs"
 
 if ! command -v gnatmake >/dev/null 2>&1; then
@@ -538,14 +538,14 @@ mkdir -p "$gnat_objects"
       rm -f "$object"
       continue
     fi
-    file "$object" | grep -q WebAssembly || rm -f "$object"
+    [[ $(file "$object") == *WebAssembly* ]] || rm -f "$object"
   done
   "$sdk_dir/bin/llvm-ar" rcs libgnat_wasm.a ./*.o
 )
 
 extra_objects=()
 while IFS= read -r object; do
-  if file "$object" | grep -q WebAssembly; then
+  if [[ $(file "$object") == *WebAssembly* ]]; then
     extra_objects+=("$object")
   fi
 done < <(find "$stub_objects" -name '*.o' -print | sort)
@@ -628,7 +628,7 @@ printf 'ghdl_commit\t%s\n' "$ghdl_pin"
   printf 'wasi_sdk_clang\t%s\n' "$("$sdk_dir/bin/clang" --version | head -n 1)"
   printf 'libxml2_version\t2.9.14+dfsg-1.3ubuntu3.10\n'
   printf 'libxml2_sha256\t%s\n' "$libxml2_sha256"
-  printf 'libicu74_version\t74.2-1ubuntu3.1\n'
+  printf 'libicu74_version\t74.2-1ubuntu3.3\n'
   printf 'libicu74_sha256\t%s\n' "$libicu74_sha256"
   cat "$work_dir/packages.tsv"
 } > "$output_dir/build-manifest.tsv"
