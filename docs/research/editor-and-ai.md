@@ -8,7 +8,7 @@ T1 で使うエディターと、将来の AI 機能（チャットによる Vib
 
 | 候補 | 版 | ライセンス | 最小構成の大きさ（gzip） | 状況 |
 |---|---|---|---|---|
-| CodeMirror 6 | `codemirror` 6.0.2、`@codemirror/view` 6.43.15 | MIT | 408 KB（133 KB） | 部品を ES Modules で組み合わせる。2026-10 も更新が続いている |
+| CodeMirror 6 | `codemirror` 6.0.2、`@codemirror/view` 6.44.5 | MIT | 408 KB（133 KB） | 部品を ES Modules で組み合わせる。2026-10 も更新が続いている |
 | Monaco Editor | `monaco-editor` 0.57.0 | MIT | 本体 2.73 MB + CSS 91 KB + Worker 307 KB（本体 704 KB + Worker 95 KB） | VS Code のエディター部分。展開すると 101.7 MB |
 | Ace | `ace-code` 1.45.2 | BSD-3-Clause | 432 KB（123 KB） | 2026-10-21 に更新 |
 | prism-code-editor | 5.4.0 | MIT | 測っていない | Prism の文法で色分けする軽量のエディター |
@@ -177,7 +177,7 @@ AI の変更を適用した後は「適用した変更を手元で確かめる�
 
 既存の依存に差分計算の部品はなく、npm `diff`（jsdiff）9.0.0を exact pin と lock の integrity で追加しました。既存の npm 全体の Dependabot 設定で監視します。esbuild で静的に同梱し、実行時に外部 CDN へ取りに行きません。BSD-3-Clause の著作権表示と原文は、配信ツリーと Web ZIP の `licenses/jsdiff-LICENSE` に含めます。[ライセンス一覧](../../THIRD_PARTY_NOTICES.md)にも記録しました。
 
-[9.0.0 の変更履歴](https://github.com/kpdecker/jsdiff/blob/v9.0.0/release-notes.md)をすべて確認しました。初採用のため旧版からの更新ではありません。
+現在の版は10.0.1です（[更新の記録](deps-2026-12.md)）。[9.0.0 の変更履歴](https://github.com/kpdecker/jsdiff/blob/v9.0.0/release-notes.md)をすべて確認しました。初採用のため旧版からの更新ではありません。
 
 - 破壊的変更: ES5 の終了とヘッダー・型の変更があります。Chromium の ESM で `createTwoFilesPatch` だけを使うため旧版への互換対応は不要です。
 - 安全性: 先行版8.0.3で patch 解析の無限ループと ReDOS を修正済みです。今回は外部の unified diff を解析・適用せず、検証した全文から表示だけを生成します。

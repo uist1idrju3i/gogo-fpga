@@ -1,3 +1,3 @@
 # Optional host-only Meson for isolated Bitwuzla diagnostics; no extras.
-meson==1.12.1 \
-    --hash=sha256:930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02
+meson==1.13.1 \
+    --hash=sha256:a00d772ab99f1388b360f9641563927261b27856f61d0f34e3efee791967acf7

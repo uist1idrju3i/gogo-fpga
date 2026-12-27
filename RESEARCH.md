@@ -32,7 +32,7 @@ vendor submodule の commit は次のとおりです。pin checker がこの表�
 | zstd | v1.5.7 | `f8745da6ff1ad1e7bab384bd1f9d742439278e99` | `https://github.com/facebook/zstd.git` |
 | xz-embedded | v2024-12-30 | `ae63ae3a36ed01724674e8f3d750dc47bf125410` | `https://github.com/tukaani-project/xz-embedded.git` |
 | emsdk | 7.0.1 | `a7c808831a666cc903fedb906c171a718cd97341` | `https://github.com/emscripten-core/emsdk.git` |
-| yomiyasu | 3.2.3 | `c49d5f1bee91258e33e1febc3569c6c87be7669e` | `https://github.com/nanaism/yomiyasu.git` |
+| yomiyasu | 3.6.1 | `c39bffbcac7461f8d93c4f7c0c379d691ad947bc` | `https://github.com/nanaism/yomiyasu.git` |
 | yosys | v0.71 | `b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1` | `https://github.com/YosysHQ/yosys.git` |
 | nextpnr | nextpnr-0.11.1 | `62e659ed6748e9f60b2a4aa25dd4fe79a9605881` | `https://github.com/YosysHQ/nextpnr.git` |
 | ghdl | v6.0.0 | `e589c698c351369ac5bcfe7abe1f1152ac5d4727` | `https://github.com/ghdl/ghdl.git` |
@@ -175,15 +175,15 @@ Emscripten 7のlibusb用patchとcxxoptsのinclude指定、その理由と照合�
 
 ## 7. 分割した調査
 
-[Issue #21の依存更新の確認](docs/research/issue21-dependency-update.md)に、正式版とbranchの候補、誤検出、互換性、ライセンス、単独更新を見送る理由を記録しました。
+[Issue #21の依存更新の確認](docs/research/issue21-dependency-update.md)に、正式版とbranchの候補、誤検出、互換性、ライセンス、単独更新を見送る理由を記しました。
 
-再現ビルドと回帰は[S17](docs/experiments/S17-issue21-dependencies.md)、2026-11分は[S18](docs/experiments/S18-deps-update-2026-11.md)に記録します。Tang Nano実機は本リポジトリでは試していません。
+再現ビルドと回帰は[S17](docs/experiments/S17-issue21-dependencies.md)、2026-11分は[S18](docs/experiments/S18-deps-update-2026-11.md)、[12月](docs/research/deps-2026-12.md)に記録します。実機は本リポジトリでは試していません。
 
 Z3 WASIのlink失敗とSDK例外library・fork登録の対処は、[ソルバー調査](docs/research/formal-solvers.md)と[S15の診断記録](docs/experiments/S15-z3-wasi-link.md)に保存しました。手動18条件を経てclean buildと[両solverの正式反復](docs/experiments/S15-solver-native-wasi.md)まで実施しました。
 
-T6は上流SBY・SMTBMCの再利用を選び、[S15の事前基準](docs/experiments/S15-formal-verification.md)を登録しました。Yosys SAT、元VerilogのIcarus再実行、GHDLのVHDL・PSL property保持を追加しました。PSLのコメント解析には上流と同じ2フラグが必要で、activation coverはassertと区別します。[GHDLの診断と初回の失敗](docs/experiments/S15-vhdl-formal.md)、当初の未完了項目と後続の実装・反復、依存、GMPの取得失敗と署名鍵の期限切れを以下の主題別記録へ残します。
+T6は上流SBY・SMTBMCの再利用を選び、[S15の事前基準](docs/experiments/S15-formal-verification.md)を登録しました。Yosys SAT、元VerilogのIcarus再実行、GHDLのVHDL・PSL property保持を追加しました。PSLのコメント解析には上流と同じ2フラグが必要で、activation coverはassertと区別します。[GHDLの診断と初回の失敗](docs/experiments/S15-vhdl-formal.md)、当初の未完了項目と後続の実装・反復、依存、GMPの取得失敗と署名鍵の期限切れを以下に残します。
 
-大きな調査は `docs/research/` に分けて置きます。
+大きな調査は `docs/research/` に置きます。
 
 | 文書 | 内容 |
 |---|---|
