@@ -17,7 +17,7 @@ const packAssetsLoader = createVerifiedAssetLoader({
   cacheRaw: true,
 });
 const apyculaWheelURL = new URL(
-  "./pack/wheels/apycula-0.35-py3-none-any.whl",
+  "./pack/wheels/apycula-0.36-py3-none-any.whl",
   import.meta.url,
 ).href;
 let loadPyodidePromise;

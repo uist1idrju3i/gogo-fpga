@@ -1573,7 +1573,7 @@ jobs:
           fi
           printf 'Cache %s: %s (%s)\n' "$COMPONENT" "$state" "$CACHE_KEY" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Pinned WASI SDK 34 を取得
+      - name: Pinned WASI SDK 35 を取得
         if: steps.output-cache.outputs.cache-hit != 'true'
         run: |
           pin="$(python3 .github/scripts/check-pins.py wasi-sdk-pin)"

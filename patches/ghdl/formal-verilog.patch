@@ -11,12 +11,7 @@
  end Netlists.Disp_Verilog;
 --- netlists-disp_verilog.adb
 +++ netlists-disp_verilog.adb
-@@ -19,3 +19,4 @@
- with Outputs; use Outputs;
- with Types_Utils; use Types_Utils;
-+with Name_Table;
- with Files_Map;
-@@ -746,6 +747,44 @@
+@@ -876,6 +876,44 @@
        Loc : constant Location_Type := Locations.Get_Location (Inst);
        Id : constant Module_Id := Get_Id (Imod);
     begin

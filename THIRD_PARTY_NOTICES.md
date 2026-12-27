@@ -37,7 +37,7 @@ Bitwuzlaの隔離したMeson診断は、上流wrapで固定したCaDiCaL（MIT�
 | zlib | v1.4 / `99623ef7097352da7993ba614161fd6a311e046e` | zlib | WASM に静的リンク | `licenses/zlib-LICENSE` |
 | zstd | v1.6.0 / `916e8e70b33317d469a41ee837e47317807815c8` | BSD-3-Clause OR GPL-2.0（dual license、BSD を選択） | WASI decoder に静的リンク | `licenses/zstd-LICENSE` |
 | xz-embedded | v2024-12-30 / `ae63ae3a36ed01724674e8f3d750dc47bf125410` | 0BSD | WASI decoder に静的リンク | `licenses/xz-embedded-COPYING` |
-| Yosys | v0.71 / `b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1` | ISC | WASI WASM に静的リンク | `licenses/yosys-COPYING` |
+| Yosys | v0.72 / `fef57373cb4dd79fa27f5f4d1e8e0fcbf8502026` | ISC | WASI WASM に静的リンク | `licenses/yosys-COPYING` |
 | ABC | `49fcbf728ce9a39ee8e097a2c5c4c73afab2566c` | Regents of the University of California の許諾条件 | Yosys WASM に静的リンク | `licenses/abc-copyright.txt` |
 | cxxopts | `4bf61f08697b110d9e3991864650a405b3dd515d` | MIT | Yosys WASM に静的リンク | `licenses/cxxopts-LICENSE` |
 | fmt | `a00f82c6b66dcae15503ba19c1598b2733057dea` | MIT | Yosys WASM に静的リンク | `licenses/fmt-LICENSE` |
@@ -47,18 +47,18 @@ Bitwuzlaの隔離したMeson診断は、上流wrapで固定したCaDiCaL（MIT�
 | nextpnr-himbaechel | nextpnr-0.11.1 / `62e659ed6748e9f60b2a4aa25dd4fe79a9605881` | ISC | WASI WASM に静的リンク | `licenses/nextpnr-COPYING` |
 | Boost | 1.92.0 / SHA-256 `ea7b982002cc9dfbe59b0b217b206f470dc75f3de0bb2973d844118934d82411` | Boost Software License 1.0 | `program_options`、`iostreams` を nextpnr WASM に静的リンク | `licenses/boost-LICENSE_1_0.txt` |
 | Eigen | 5.0.1 / SHA-256 `e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec` | 主に MPL-2.0。一部に BSD など互換ライセンスのコード | nextpnr WASM のビルドでヘッダーを使用 | `licenses/eigen-*` |
-| Apicula / `gowin_pack` | 0.35、`requirements-nextpnr.txt` の wheel SHA-256 で固定 | MIT | Apicula wheel と Python コードを `public_html/pack/wheels/` と Release に含む。Pyodide 上で bitstream を生成 | `licenses/apycula-LICENSE` |
+| Apicula / `gowin_pack` | 0.36、`requirements-nextpnr.txt` の wheel SHA-256 で固定 | MIT | Apicula wheel と Python コードを `public_html/pack/wheels/` と Release に含む。Pyodide 上で bitstream を生成 | `licenses/apycula-LICENSE` |
 | Pyodide / micropip | npm 314.0.8、lock の micropip 0.11.1 | MPL-2.0 | `pyodide.mjs`、WASM、Python 標準ライブラリーと micropip wheel を `public_html/pack/` に含む | `licenses/pyodide-MPL-2.0.txt` |
 | CPython | Pyodide に含まれる Python 3.14.2 | PSF License Version 2 | Pyodide の `python_stdlib.zip` として `public_html/pack/pyodide/` に含む | `licenses/CPython-PSF-License.txt` |
 | NumPy / msgspec | Pyodide lock: 2.4.6 / 0.20.0 | NumPy: BSD-3-Clause、msgspec: BSD-3-Clause | Pyodide 用 wheel を `public_html/pack/wheels/` に含む。native test 環境にも固定依存を導入 | `licenses/apycula-dependencies/numpy-LICENSE`、`licenses/apycula-dependencies/msgspec-LICENSE` |
 | fastcrc | `requirements-nextpnr.txt` で固定 | MIT | native `gowin_pack` の検証依存。Pyodide には含まず、Apicula の CRC table fallback を使う | `licenses/apycula-dependencies/fastcrc-LICENSE` |
-| wasi-sdk | 34.0 / `b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4`。ライセンス原文の source commit: `5a0bf653a1a06e1c18867567c5937006d3394a69` | Apache-2.0 | ビルド用 SDK | `licenses/wasi-sdk-LICENSE` |
-| LLVM runtime | `895aa2c896ada719451be2e3673c83da8ddf1141` | Apache-2.0 with LLVM Exceptions | libc++、libc++abi、libunwind などを Yosys WASM に静的リンク | `licenses/wasi-sdk-llvm-LICENSE.TXT` |
-| wasi-libc | `2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13` | Apache-2.0 with LLVM Exceptions、Apache-2.0、MIT と同梱部品のライセンス | libc を Yosys と GHDL の WASM に静的リンク | `licenses/wasi-libc-LICENSE*` |
+| wasi-sdk | 35.0 / `92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72`。ライセンス原文の source commit: `cd0673eeb91c404ee808e4215dbc157ee9a5cca4` | Apache-2.0 | ビルド用 SDK | `licenses/wasi-sdk-LICENSE` |
+| LLVM runtime | `5b10d2d74929eae78912771222c9855af97496f4` | Apache-2.0 with LLVM Exceptions | libc++、libc++abi、libunwind などを Yosys WASM に静的リンク | `licenses/wasi-sdk-llvm-LICENSE.TXT` |
+| wasi-libc | `1b72a152edb329d7b8400d03d5db85ede3dd13ac` | Apache-2.0 with LLVM Exceptions、Apache-2.0、MIT と同梱部品のライセンス | libc を Yosys と GHDL の WASM に静的リンク | `licenses/wasi-libc-LICENSE*` |
 | Emscripten のランタイムと libc | 7.0.1 / `9146b21a8350e85c9934cf570f7a6ceb7470623b` | MIT、University of Illinois/NCSA、LLVM の Apache-2.0 with LLVM Exceptions | ランタイムと libc の一部を WASM / mjs に含む。emcc はビルド用 | `licenses/emscripten-LICENSE`、`licenses/emscripten-musl-COPYRIGHT`、`licenses/emscripten-libcxx-LICENSE.TXT`、`licenses/emscripten-libcxxabi-LICENSE.TXT`、`licenses/emscripten-llvm-libc-LICENSE.TXT`、`licenses/emscripten-compiler-rt-LICENSE.TXT`、`licenses/emscripten-libunwind-LICENSE.TXT` |
 | CodeMirror 6（`codemirror` 6.0.2、`@codemirror/state` 6.7.6、`@codemirror/view` 6.44.5、`@codemirror/language` 6.13.1、`@codemirror/legacy-modes` 6.5.5、`@codemirror/lint` 6.9.8、`@codemirror/autocomplete` 6.20.4、`@codemirror/commands` 6.11.2） | npm 固定版 | MIT | `editor.bundle.mjs` に含む | npm パッケージに同梱 |
 | fflate | 0.8.4 | MIT | `project-zip.bundle.mjs` に含む | `licenses/fflate-LICENSE` |
-| GHDL | v6.0.0 / `e589c698c351369ac5bcfe7abe1f1152ac5d4727` | GPL-2.0-or-later | GHDL WASM に静的リンク | `licenses/GHDL-COPYING.md` |
+| GHDL | v6.1.0 / `4422d603f1deb10841a554525a5732323438b698` | GPL-2.0-or-later | GHDL WASM に静的リンク | `licenses/GHDL-COPYING.md` |
 | Icarus Verilog | v13_0 / `dfeee909ed9f20b4870dd93423156c0170c0e1ff` | GPL-2.0-or-later | `ivlpp`、`ivl`、`vvp` WASM に静的リンク | `licenses/iverilog-COPYING` |
 | Icarus Verilog `tgt-vvp` | v13_0 / `dfeee909ed9f20b4870dd93423156c0170c0e1ff` | LGPL-2.1 | `ivl` WASM に静的リンク | `licenses/iverilog-tgt-vvp-COPYING.lesser` |
 | Surfer | v0.7.0 / `bd749b1f786c1c62cd67893ca71346cbe6983915` | EUPL-1.2 | ブラウザー用波形ビューアーとして `public_html/surfer/` に配布 | `licenses/surfer-LICENSE-EUPL-1.2.txt`、`public_html/surfer/licenses/THIRD_PARTY_NOTICES.md` |
@@ -68,7 +68,7 @@ Bitwuzlaの隔離したMeson診断は、上流wrapで固定したCaDiCaL（MIT�
 
 Emscripten SDK の `upstream/emscripten/LICENSE` は Emscripten の MIT と University of Illinois/NCSA のライセンス本文を含む文書です。また、Node.js の一部利用と musl の MIT ライセンスへの案内も記載されています。musl の本文は `system/lib/libc/musl/COPYRIGHT` です。libc++、libc++abi、llvm-libc、compiler-rt、libunwind は SDK 内に個別のライセンスファイルがあるため、上表のとおり別に同梱します。
 
-GHDL 6.0.0 の `COPYING.md` は GPL-2.0-or-later の本文です。synth-explorer の commit `d4dab3def346cb9fdac5bc171d801bd091df72e1` から採用した Apache-2.0 ファイルは次のとおりです。
+GHDL 6.1.0 の `COPYING.md` は GPL-2.0-or-later の本文です。synth-explorer の commit `d4dab3def346cb9fdac5bc171d801bd091df72e1` から採用した Apache-2.0 ファイルは次のとおりです。
 
 - `scripts/build-ghdl-wasm.sh`
 - `scripts/ghdl-wasm/bug.adb`
@@ -76,6 +76,7 @@ GHDL 6.0.0 の `COPYING.md` は GPL-2.0-or-later の本文です。synth-explore
 - `scripts/ghdl-wasm/synth_api.ads`
 - `scripts/ghdl-wasm/synth_api.adb`
 - `patches/ghdl/blackbox-verilog.patch`
+- `patches/ghdl/filesystem-time.patch`
 - `patches/ghdl/grt-stdio.patch`
 - `patches/ghdl/vhdl-only-synthesis.patch`
 - `tests/synth/ghdl-wasm.test.mjs`
@@ -86,7 +87,7 @@ GHDL 6.0.0 の `COPYING.md` は GPL-2.0-or-later の本文です。synth-explore
 
 AdaWebPack の 24.0.0 release archive にはライセンスファイルがありませんでした。BSD-3-Clause の本文は、同じ 24.0.0 upstream tag の `LICENSE.BSD3` から取得しました。
 
-Yosys と nextpnr の `COPYING` は ISC License の本文です。ABC の `copyright.txt` は University of California, Berkeley の許諾条件を記載したファイルです。Boost と Eigen のライセンス、Apycula と build dependencies のライセンス本文も `licenses/` と配布 zip に含めます。WASI SDK のアーカイブにはライセンス本文が含まれないため、wasi-sdk 34 の source commit と、その commit が参照する LLVM、wasi-libc の各 commit からライセンス文書を取得し、リポジトリーと配布 zip に収録する方針です。wasi-libc の原文には主要ライセンスだけでなく、musl、cloudlibc、musl-fts、wasi-headers の許諾文書も含まれています。
+Yosys と nextpnr の `COPYING` は ISC License の本文です。ABC の `copyright.txt` は University of California, Berkeley の許諾条件を記載したファイルです。Boost と Eigen のライセンス、Apycula と build dependencies のライセンス本文も `licenses/` と配布 zip に含めます。WASI SDK のアーカイブにはライセンス本文が含まれないため、wasi-sdk 35 の source commit と、その commit が参照する LLVM、wasi-libc の各 commit からライセンス文書を取得し、リポジトリーと配布 zip に収録する方針です。wasi-libc の原文には主要ライセンスだけでなく、musl、cloudlibc、musl-fts、wasi-headers の許諾文書も含まれています。
 
 ## HDL ライブラリーと CPU コア
 

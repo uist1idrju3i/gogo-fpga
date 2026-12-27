@@ -7,8 +7,10 @@
 #
 --- netlists-disp_verilog.adb
 +++ netlists-disp_verilog.adb
-@@ -1474 +1474,8 @@
--         return;
+@@ -1502,6 +1502,13 @@
+    begin
+       if Self_Inst = No_Instance then
+          --  Blackbox
 +         Wr ("(* blackbox *) module ");
 +         Put_Name (Get_Module_Name (M));
 +         Wr_Line;
@@ -16,4 +18,6 @@
 +         Disp_Module_Ports (M);
 +         Wr_Line ("endmodule");
 +         Wr_Line;
-+         return;
+          return;
+       end if;
+ 

@@ -35,3 +35,10 @@ WASI では `dlopen` / `dlsym` を使えないため、`IVL_STATIC_TARGET` で v
 `ivlpp -L` が出力する line directive により、WASI `ivl` の構文エラーも `work/src/<file>.v:<line>` として元の Verilog ファイルと行を示します。構文エラー fixture でこの出力を確認し、Worker 側で `work/` prefix を除いて問題一覧とエディター診断へ渡します。
 
 native build で zlib が検出された場合だけ static `system.vpi` の link に `-lz` を渡します。WASI configure は zlib を検出せず、WASI artifact は zlib API に依存しません。WASI Preview 1 shim の `poll_oneoff` は `NOSYS` を返しますが、host callback による計測で7 fixture と4 board template の positive simulation path から呼ばれないことを確認しました。VCD の `$date` は `SOURCE_DATE_EPOCH` があるとき固定 epoch を使う patch を加え、native/WASI の stdout と VCD を再現可能に比較します。各 patch の理由と結果は [S10 Icarus Verilog WASM 記録](../../docs/experiments/S10-iverilog-wasm.md)、artifact の raw hash とサイズは [S10 results.csv](../../docs/experiments/S10/results.csv) に記録しました。
+
+## GHDL v6.1.0 への更新
+
+GHDL 6.1.0 の `filesystem.adb` は `Ada.Environment_Variables` を使って `SOURCE_DATE_EPOCH` を読みます。AdaWebPack の runtime にはこの unit がなく、ブラウザーに環境変数もありません。`patches/ghdl/filesystem-time.patch` でこの時刻の上書きを取り除き、6.0.0 と同じく `Ada.Calendar.Clock`（ビルド時の固定値）を使います。
+
+`blackbox-verilog.patch` は文脈行のない 1 行の置き換えでした。6.1.0 では別の `return;` に適用され、すべての module が `(* blackbox *)` 付きで繰り返し出力されて、WASM の合成テストが失敗しました。文脈行のある形に作り直しました。`formal-verilog.patch` は、upstream に入った `with Name_Table;` の追加を外し、行番号を合わせました。
+
