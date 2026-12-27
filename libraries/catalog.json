@@ -478,37 +478,17 @@
               "library": "neorv32"
             },
             {
-              "path": "rtl/core/neorv32_cpu_alu_bitmanip.vhd",
+              "path": "rtl/core/neorv32_cpu_bitmanip.vhd",
               "language": "vhdl",
               "library": "neorv32"
             },
             {
-              "path": "rtl/core/neorv32_cpu_alu_cfu.vhd",
+              "path": "rtl/core/neorv32_cpu_cfu.vhd",
               "language": "vhdl",
               "library": "neorv32"
             },
             {
-              "path": "rtl/core/neorv32_cpu_alu_cond.vhd",
-              "language": "vhdl",
-              "library": "neorv32"
-            },
-            {
-              "path": "rtl/core/neorv32_cpu_alu_crypto.vhd",
-              "language": "vhdl",
-              "library": "neorv32"
-            },
-            {
-              "path": "rtl/core/neorv32_cpu_alu_fpu.vhd",
-              "language": "vhdl",
-              "library": "neorv32"
-            },
-            {
-              "path": "rtl/core/neorv32_cpu_alu_muldiv.vhd",
-              "language": "vhdl",
-              "library": "neorv32"
-            },
-            {
-              "path": "rtl/core/neorv32_cpu_alu_shifter.vhd",
+              "path": "rtl/core/neorv32_cpu_cond.vhd",
               "language": "vhdl",
               "library": "neorv32"
             },
@@ -519,6 +499,11 @@
             },
             {
               "path": "rtl/core/neorv32_cpu_counters.vhd",
+              "language": "vhdl",
+              "library": "neorv32"
+            },
+            {
+              "path": "rtl/core/neorv32_cpu_crypto.vhd",
               "language": "vhdl",
               "library": "neorv32"
             },
@@ -543,6 +528,11 @@
               "library": "neorv32"
             },
             {
+              "path": "rtl/core/neorv32_cpu_muldiv.vhd",
+              "language": "vhdl",
+              "library": "neorv32"
+            },
+            {
               "path": "rtl/core/neorv32_cpu_pmp.vhd",
               "language": "vhdl",
               "library": "neorv32"
@@ -553,7 +543,37 @@
               "library": "neorv32"
             },
             {
+              "path": "rtl/core/neorv32_cpu_shifter.vhd",
+              "language": "vhdl",
+              "library": "neorv32"
+            },
+            {
               "path": "rtl/core/neorv32_cpu_trace.vhd",
+              "language": "vhdl",
+              "library": "neorv32"
+            },
+            {
+              "path": "rtl/core/neorv32_fpu.vhd",
+              "language": "vhdl",
+              "library": "neorv32"
+            },
+            {
+              "path": "rtl/core/neorv32_fpu_divsqrt.vhd",
+              "language": "vhdl",
+              "library": "neorv32"
+            },
+            {
+              "path": "rtl/core/neorv32_fpu_f2i.vhd",
+              "language": "vhdl",
+              "library": "neorv32"
+            },
+            {
+              "path": "rtl/core/neorv32_fpu_fma.vhd",
+              "language": "vhdl",
+              "library": "neorv32"
+            },
+            {
+              "path": "rtl/core/neorv32_fpu_norm.vhd",
               "language": "vhdl",
               "library": "neorv32"
             }
