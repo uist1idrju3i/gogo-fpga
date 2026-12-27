@@ -45,7 +45,7 @@ Bitwuzlaの隔離したMeson診断は、上流wrapで固定したCaDiCaL（MIT�
 | SymFPU | Yosys 内の固定 submodule | GPL-3.0 OR BSD-3-Clause（BSD を選択）、authors | Yosys WASM のヘッダー依存 | `licenses/symfpu-LICENSE`、`licenses/symfpu-LICENSE-BSD` |
 | Boost.Regex | Yosys 内の固定 submodule | Boost Software License 1.0 | Yosys WASM のヘッダー依存 | `licenses/boost-LICENSE_1_0.txt` |
 | nextpnr-himbaechel | nextpnr-0.11.1 / `62e659ed6748e9f60b2a4aa25dd4fe79a9605881` | ISC | WASI WASM に静的リンク | `licenses/nextpnr-COPYING` |
-| Boost | 1.92.0 / SHA-256 `ea7b982002cc9dfbe59b0b217b206f470dc75f3de0bb2973d844118934d82411` | Boost Software License 1.0 | `program_options`、`iostreams` を nextpnr WASM に静的リンク | `licenses/boost-LICENSE_1_0.txt` |
+| Boost | 1.93.0 / SHA-256 `1baff5ff15cf3a36b09711761b2487bab4ad8a32b752419e60ea0c99ee04320f` | Boost Software License 1.0 | `program_options`、`iostreams` を nextpnr WASM に静的リンク | `licenses/boost-LICENSE_1_0.txt` |
 | Eigen | 5.0.1 / SHA-256 `e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec` | 主に MPL-2.0。一部に BSD など互換ライセンスのコード | nextpnr WASM のビルドでヘッダーを使用 | `licenses/eigen-*` |
 | Apicula / `gowin_pack` | 0.36、`requirements-nextpnr.txt` の wheel SHA-256 で固定 | MIT | Apicula wheel と Python コードを `public_html/pack/wheels/` と Release に含む。Pyodide 上で bitstream を生成 | `licenses/apycula-LICENSE` |
 | Pyodide / micropip | npm 314.0.8、lock の micropip 0.11.1 | MPL-2.0 | `pyodide.mjs`、WASM、Python 標準ライブラリーと micropip wheel を `public_html/pack/` に含む | `licenses/pyodide-MPL-2.0.txt` |
