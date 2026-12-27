@@ -63,7 +63,7 @@ if [[ "$lto" == true ]]; then
   c_flag_summary+=' -flto'
 fi
 
-readonly ghdl_pin=e589c698c351369ac5bcfe7abe1f1152ac5d4727
+readonly ghdl_pin=4422d603f1deb10841a554525a5732323438b698
 readonly gcc_pin=ed10445fe222d3973ae13eda9bf211f315c5e3f9
 readonly adawebpack_version=24.0.0
 readonly adawebpack_sha256=8edaae8b9987a20aec430d750f30033f12f953ce2b6437afb87fbf8cc1063796
@@ -120,7 +120,7 @@ readonly work_dir="$scratch_root/ghdl-wasm-work"
 readonly native_build="$scratch_root/ghdl-native-build"
 readonly native_prefix="$build_root/ghdl-native"
 readonly output_dir="$build_root/ghdl-wasm"
-readonly sdk_dir="${WASI_SDK_DIR:-$root/build/wasi-sdk-34.0-x86_64-linux}"
+readonly sdk_dir="${WASI_SDK_DIR:-$root/build/wasi-sdk-35.0-x86_64-linux}"
 readonly adawebpack_archive="$host_package_cache/adawebpack-$adawebpack_version.tar.gz"
 readonly gcc_source="$cache_root/gcc-libgnat"
 readonly jobs=${JOBS:-${GHDL_WASM_JOBS:-2}}
@@ -411,6 +411,7 @@ done < "$root/scripts/ghdl-wasm/frontend-sources.txt"
 patch --directory "$frontend" --strip=0 < "$root/patches/ghdl/vhdl-only-synthesis.patch"
 cp "$root/scripts/ghdl-wasm/synth-vhdl_foreign.adb" "$frontend/"
 cp "$native_build/grt-readline.ads" "$frontend/"
+patch --directory "$frontend" --strip=0 < "$root/patches/ghdl/filesystem-time.patch"
 patch --directory "$frontend" --strip=0 < "$root/patches/ghdl/grt-stdio.patch"
 patch --directory "$frontend" --strip=0 < "$root/patches/ghdl/blackbox-verilog.patch"
 patch --directory "$frontend" --strip=0 < "$root/patches/ghdl/formal-verilog.patch"
